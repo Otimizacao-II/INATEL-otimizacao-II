@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Teoria das Filas</title>
+  <link rel="stylesheet" href="../static/css/styles.css" />
+</head>
+
+<body>
+  <aside class="sidebar">
+    <h2>Teoria das Filas</h2>
+    <nav>
+      <ul id="menu">
+        <li><a href="#" class="active" data-item="Calculadora">Calculadora</a></li>
+        <li><a href="#" data-item="Resultados">Resultados</a></li>
+        <li><a href="#" data-item="Gráficos">Gráficos</a></li>
+        <li><a href="#" data-item="Sobre">Sobre</a></li>
+        <li><a href="#" data-item="Configurações">Configurações</a></li>
+      </ul>
+    </nav>
+  </aside>
+
+  <main class="content">
+    <h1 id="page-title">Calculadora</h1>
+
+    <div class="inputs">
+      <input type="number" id="num1" placeholder="Número 1">
+      <input type="number" id="num2" placeholder="Número 2">
+      <button onclick="showResults()">Calcular</button>
+    </div>
+
+    <div class="results" id="results"></div>
+  </main>
+
+  <script src="../static/js/scripts.js"></script>
+</body>
+
+</html>
