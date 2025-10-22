@@ -2,32 +2,44 @@
 const menu = document.getElementById("menu");
 const title = document.getElementById("page-title");
 
-menu.addEventListener("click", (e) => {
-  if (e.target.tagName === "A") {
-    e.preventDefault();
+document.addEventListener("DOMContentLoaded", () => {
+  // define o item ativo inicial
+  const firstLink = menu.querySelector("a");
+  if (firstLink) {
+    firstLink.classList.add("active");
+    title.textContent = firstLink.textContent;
+  }
+});
 
-    // remove o ativo anterior
+menu.addEventListener("click", (selectedMethod) => {
+  const results = document.getElementById("results");
+  if (selectedMethod.target.tagName === "A") {
+    selectedMethod.preventDefault();
+
+    // remove o item selecionado anterior
     document.querySelectorAll(".sidebar a").forEach(link => link.classList.remove("active"));
 
-    // adiciona o ativo atual
-    e.target.classList.add("active");
+    // Seta como "active" o item selecionado
+    selectedMethod.target.classList.add("active");
 
-    // pega o valor do item clicado
-    const selected = e.target.dataset.item;
+    // altera o título da página
+    title.textContent = selectedMethod.target.textContent;
 
-    // altera o título da página dinamicamente
-    title.textContent = selected;
+    // limpa os inputs
+    document.getElementById("number1").value = "";
+    document.getElementById("number2").value = "";
+
+    // limpa os resultados
+    results.innerHTML = "";
   }
 
-  const container = document.getElementById("results");
-  container.innerHTML = "";
 });
 
 function showResults() {
 
   // Coleta e converte os valores dos inputs
-  const number1 = parseFloat(document.getElementById("num1").value);
-  const number2 = parseFloat(document.getElementById("num2").value);
+  const number1 = parseFloat(document.getElementById("number1").value);
+  const number2 = parseFloat(document.getElementById("number2").value);
   if (isNaN(number1) || isNaN(number2)) return;
 
   // Retorno do fastAPI simulado
