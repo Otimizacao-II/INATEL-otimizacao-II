@@ -42,19 +42,24 @@ async function showResults() {
     mu: parseFloat(document.getElementById("mu").value)
   };
 
+  const activeItem = document.querySelector("#menu .active");
+  const selectedMethod = activeItem.dataset.item;
+
+  console.log(`Método selecionado: ${selectedMethod}`);
+
   // JSON enviado pro FastAPI
   try {
-    const res = await fetch('/mm1', {
+    const res = await fetch(`/${selectedMethod}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(inputs),
     });
 
-    if (!res.ok) {
-      throw new Error('Ocorreu um erro na requisição.');
-    }
-
     const results = await res.json();
+
+    if (!res.ok) {
+      alert(`Erro: ${results.detail}`);
+    }
 
     // Cria um elemento para cada resultado
     const container = document.getElementById("results");
