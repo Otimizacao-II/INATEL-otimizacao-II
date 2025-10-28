@@ -45,8 +45,6 @@ async function showResults() {
   const activeItem = document.querySelector("#menu .active");
   const selectedMethod = activeItem.dataset.item;
 
-  console.log(`Método selecionado: ${selectedMethod}`);
-
   // JSON enviado pro FastAPI
   try {
     const res = await fetch(`/${selectedMethod}`, {
