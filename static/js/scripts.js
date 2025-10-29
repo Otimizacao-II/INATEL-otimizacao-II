@@ -2,45 +2,6 @@
 const menu = document.getElementById("menu");
 const title = document.getElementById("page-title");
 
-function el(id) {
-  return document.getElementById(id);
-}
-
-function activeMethod() {
-  const a = document.querySelector(".sidebar a.active");
-  return a?.dataset?.item || "mm1";
-}
-
-function updateInputsVisibility() {
-  const method = activeMethod();
-  const s = el("s");
-  const k = el("k");
-  const tw = el("tw");
-  const twq = el("twq");
-
-  const isMM1 = method === "mm1";
-
-  // Se os campos existirem, alterna visibilidade
-  [s, k, tw, twq].forEach((inp) => {
-    if (!inp) return;
-    if (isMM1) {
-      inp.style.display = "none";
-      inp.disabled = true;
-      inp.value = ""; // limpa ao trocar para MM1
-    } else {
-      inp.style.display = "";
-      inp.disabled = false;
-    }
-  });
-}
-
-function clearAllInputs() {
-  ["lambda", "mu", "s", "k", "tw", "twq"].forEach((id) => {
-    const x = el(id);
-    if (x) x.value = "";
-  });
-}
-
 document.addEventListener("DOMContentLoaded", () => {
   // define o item ativo inicial
   const firstLink = menu.querySelector("a");
@@ -48,133 +9,95 @@ document.addEventListener("DOMContentLoaded", () => {
     firstLink.classList.add("active");
     title.textContent = firstLink.textContent;
   }
-  updateInputsVisibility();
 });
 
-menu.addEventListener("click", (ev) => {
-  const results = el("results");
-  if (ev.target.tagName === "A") {
-    ev.preventDefault();
+menu.addEventListener("click", (selectedMethod) => {
+  const results = document.getElementById("results");
+  if (selectedMethod.target.tagName === "A") {
+    selectedMethod.preventDefault();
 
     // remove o item selecionado anterior
-    document
-      .querySelectorAll(".sidebar a")
-      .forEach((link) => link.classList.remove("active"));
+    document.querySelectorAll(".sidebar a").forEach(link => link.classList.remove("active"));
 
     // Seta como "active" o item selecionado
-    ev.target.classList.add("active");
+    selectedMethod.target.classList.add("active");
 
     // altera o título da página
-    title.textContent = ev.target.textContent;
+    title.textContent = selectedMethod.target.textContent;
 
-    // limpa inputs e resultados
-    clearAllInputs();
-    if (results) results.innerHTML = "";
+    // limpa os inputs
+    document.getElementById("lambda").value = "";
+    document.getElementById("mu").value = "";
+    // (mínima adição) limpa campos extras se existirem
+    const s = document.getElementById("s");
+    const k = document.getElementById("k");
+    const tw = document.getElementById("tw");
+    const twq = document.getElementById("twq");
+    if (s) s.value = "";
+    if (k) k.value = "";
+    if (tw) tw.value = "";
+    if (twq) twq.value = "";
 
-    // ajusta visibilidade de inputs
-    updateInputsVisibility();
+    // limpa os resultados
+    results.innerHTML = "";
   }
+
 });
 
 async function showResults() {
-  const method = activeMethod();
-  const resultsBox = el("results");
-  const showError = (msg) => {
-    if (!resultsBox) return;
-    resultsBox.innerHTML = `
-      <div class="card">
-        <h3>Erro</h3>
-        <p>${msg}</p>
-      </div>`;
+  // Pega os dados do formulário (sempre λ e μ)
+  const inputs = {
+    lambdaValue: parseFloat(document.getElementById("lambda").value),
+    mu: parseFloat(document.getElementById("mu").value)
   };
 
-  // Comuns
-  const lam = parseFloat(el("lambda")?.value);
-  const mu = parseFloat(el("mu")?.value);
+  const activeItem = document.querySelector("#menu .active");
+  const selectedMethod = activeItem.dataset.item; // "mm1" ou "mms"
 
-  if (isNaN(lam) || isNaN(mu)) {
-    showError("Preencha λ e μ.");
-    return;
-  }
-
-  let url = "";
-  let payload = {};
-
-  if (method === "mm1") {
-    url = "/mm1";
-    payload = {
-      lambdaValue: lam, // mantém chave usada no seu backend atual
-      mu: mu,
-    };
-  } else if (method === "mms") {
-    url = "/mms";
-    const sEl = el("s");
-    const kEl = el("k");
-    const twEl = el("tw");
-    const twqEl = el("twq");
-
-    const s = sEl ? parseInt(sEl.value) : NaN;
-    if (isNaN(s) || s < 1) {
-      showError("Para M/M/s, informe s (inteiro ≥ 1).");
+  // Se for M/M/s, inclui s (obrigatório) e opcionais k, tw, twq
+  if (selectedMethod === "mms") {
+    const sEl = document.getElementById("s");
+    if (!sEl || sEl.value === "") {
+      alert("Para M/M/s, informe s (número de servidores).");
       return;
     }
+    inputs.s = parseInt(sEl.value);
 
-    payload = {
-      lambdaValue: lam,
-      mu: mu,
-      s: s,
-    };
+    const kEl = document.getElementById("k");
+    const twEl = document.getElementById("tw");
+    const twqEl = document.getElementById("twq");
 
-    // opcionais somente se preenchidos
-    if (kEl && kEl.value !== "") payload.k = parseInt(kEl.value);
-    if (twEl && twEl.value !== "") payload.tw = parseFloat(twEl.value);
-    if (twqEl && twqEl.value !== "") payload.twq = parseFloat(twqEl.value);
-  } else {
-    showError("Método ainda não implementado nesta tela.");
-    return;
+    if (kEl && kEl.value !== "") inputs.k = parseInt(kEl.value);
+    if (twEl && twEl.value !== "") inputs.tw = parseFloat(twEl.value);
+    if (twqEl && twqEl.value !== "") inputs.twq = parseFloat(twqEl.value);
   }
 
+  // JSON enviado pro FastAPI
   try {
-    const res = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
+    const res = await fetch(`/${selectedMethod}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(inputs),
     });
 
+    const results = await res.json();
+
     if (!res.ok) {
-      let detail = `Erro HTTP ${res.status}`;
-      try {
-        const errJson = await res.json();
-        if (errJson?.detail) detail = errJson.detail;
-      } catch {}
-      throw new Error(detail);
+      alert(`Erro: ${results.detail}`);
     }
 
-    const data = await res.json();
-
-    // /mm1 e /mms já retornam LISTA de {name, value}
-    if (!Array.isArray(data)) {
-      // fallback: caso em algum momento venha objeto JSON em vez de lista
-      const entries = Object.entries(data).map(([name, value]) => ({ name, value }));
-      renderCards(entries);
-    } else {
-      renderCards(data);
-    }
+    // Cria um elemento para cada resultado
+    const container = document.getElementById("results");
+    container.innerHTML = results
+      .map(result => `
+          <div class="card">
+            <h3>${result.name}</h3>
+            <p>${result.value}</p>
+          </div>
+        `)
+      .join("");
   } catch (error) {
-    showError(error.message || "Ocorreu um erro na requisição.");
+    console.error('Error fetching results:', error);
+    alert('Erro de rede ou servidor. Verifique o console.');
   }
-}
-
-function renderCards(items) {
-  const container = el("results");
-  if (!container) return;
-  container.innerHTML = items
-    .map(
-      (it) => `
-      <div class="card">
-        <h3>${it.name}</h3>
-        <p>${it.value}</p>
-      </div>`
-    )
-    .join("");
 }
