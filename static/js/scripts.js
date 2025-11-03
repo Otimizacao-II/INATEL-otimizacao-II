@@ -26,8 +26,8 @@ menu.addEventListener("click", (selectedMethod) => {
     title.textContent = selectedMethod.target.textContent;
 
     // limpa os inputs
-    document.getElementById("number1").value = "";
-    document.getElementById("number2").value = "";
+    document.getElementById("lambda").value = "";
+    document.getElementById("mu").value = "";
 
     // limpa os resultados
     results.innerHTML = "";
@@ -35,33 +35,41 @@ menu.addEventListener("click", (selectedMethod) => {
 
 });
 
-function showResults() {
+async function showResults() {
+  // Pega os dados do formulário
+  const inputs = {
+    lambdaValue: parseFloat(document.getElementById("lambda").value),
+    mu: parseFloat(document.getElementById("mu").value)
+  };
 
-  // Coleta e converte os valores dos inputs
-  const number1 = parseFloat(document.getElementById("number1").value);
-  const number2 = parseFloat(document.getElementById("number2").value);
-  if (isNaN(number1) || isNaN(number2)) return;
+  const activeItem = document.querySelector("#menu .active");
+  const selectedMethod = activeItem.dataset.item;
 
-  // Retorno do fastAPI simulado
-  const results = [
-    { nome: "Teste 1", valor: "1" },
-    { nome: "Teste 2", valor: "2" },
-    { nome: "Teste 3", valor: "3" },
-    { nome: "Teste 4", valor: "4" },
-    { nome: "Teste 5", valor: "5" },
-    { nome: "Teste 6", valor: "6" },
-    { nome: "Teste 7", valor: "7" },
-    { nome: "Teste 8", valor: "8" },
-  ];
+  // JSON enviado pro FastAPI
+  try {
+    const res = await fetch(`/${selectedMethod}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(inputs),
+    });
 
-  // Cria um elemento para cada resultado
-  const container = document.getElementById("results");
-  container.innerHTML = results
-    .map(result => `
+    const results = await res.json();
+
+    if (!res.ok) {
+      alert(`Erro: ${results.detail}`);
+    }
+
+    // Cria um elemento para cada resultado
+    const container = document.getElementById("results");
+    container.innerHTML = results
+      .map(result => `
           <div class="card">
-            <h3>${result.nome}</h3>
-            <p>${result.valor}</p>
+            <h3>${result.name}</h3>
+            <p>${result.value}</p>
           </div>
         `)
-    .join("");
+      .join("");
+  } catch (error) {
+    console.error('Error fetching results:', error);
+  }
 }
