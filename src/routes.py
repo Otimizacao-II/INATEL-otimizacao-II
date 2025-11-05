@@ -23,6 +23,7 @@ async def mm1_solver(request: Request):
     data = await request.json()
     lambdaValue = float(data["lambdaValue"])
     mu = float(data["mu"])
+    client_amount = int(data["clientAmount"])
 
     if lambdaValue <= 0 or mu <= 0:
         raise HTTPException(status_code=400, detail="λ e μ devem ser maiores que zero.")
@@ -60,6 +61,7 @@ async def mms_solver(request: Request):
     data = await request.json()
     lambdaValue = float(data["lambdaValue"])
     mu = float(data["mu"])
+    client_amount = int(data["clientAmount"])
     s = int(data["s"])
     kEl = int(data["kEl"])
     twEl = float(data["twEl"])
@@ -117,8 +119,6 @@ async def mm1k_solver(request: Request):
     mu = float(data["mu"])
     k = int(data["k"])
     client_amount = int(data["clientAmount"])
-
-    print(k)
 
     if lambda_value <= 0 or mu <= 0:
         raise HTTPException(status_code=400, detail="λ e μ devem ser maiores que zero.")

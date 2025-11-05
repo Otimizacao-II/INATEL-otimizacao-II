@@ -27,7 +27,7 @@ export class MMS {
       inputKEl.className = "form-control";
       inputKEl.placeholder = "k p/ P(N>k) (opcional)";
       if (secondElem && secondElem.parentNode) {
-        muElem.parentNode.insertBefore(inputKEl, secondElem.nextSibling);
+        secondElem.parentNode.insertBefore(inputKEl, secondElem.nextSibling);
       }
 
       const thirdElement = document.getElementById("clientAmount");
