@@ -1,4 +1,5 @@
-import { showRequiredFields, hideRequiredFields } from './mm1k.js';
+import { MM1K } from "./mm1k.js";
+import { MMS } from "./mms.js";
 
 // controla a seleção da sidebar
 const menu = document.getElementById("menu");
@@ -28,16 +29,67 @@ menu.addEventListener("click", (selectedMethod) => {
     title.textContent = selectedMethod.target.textContent;
 
     const data_item_selected = selectedMethod.target.dataset.item;
+
+    const mm1k = new MM1K();
     if (data_item_selected === "mm1k") {
-      showRequiredFields();
+      mm1k.showRequiredFields();
+      const k = document.getElementById("k");
+      if (k) k.setAttribute("required", "");
     } else {
-      hideRequiredFields();
+      mm1k.hideRequiredFields();
+      const k = document.getElementById("k");
+      if (k) k.removeAttribute("required");
+    }
+
+    const mms = new MMS();
+    if (data_item_selected === "mms") {
+      mms.showRequiredFields();
+      const s = document.getElementById("s");
+      const kEl = document.getElementById("kEl");
+      const twEl = document.getElementById("twEl");
+      const twqEl = document.getElementById("twqEl");
+
+      if (s) s.setAttribute("required", "");
+      if (kEl) kEl.setAttribute("required", "");
+      if (twEl) twEl.setAttribute("required", "");
+      if (twqEl) twqEl.setAttribute("required", "");
+    } else {
+      mms.hideRequiredFields();
+      const s = document.getElementById("s");
+      const kEl = document.getElementById("kEl");
+      const twEl = document.getElementById("twEl");
+      const twqEl = document.getElementById("twqEl");
+
+      if (s) s.removeAttribute("required");
+      if (kEl) kEl.removeAttribute("required");
+      if (twEl) twEl.removeAttribute("required");
+      if (twqEl) twqEl.removeAttribute("required");
     }
 
     // limpa os inputs
-    document.getElementById("lambda").value = "";
-    document.getElementById("mu").value = "";
-    document.getElementById("clientAmount").value = "";
+    const lambda = document.getElementById("lambda");
+    if (lambda) lambda.value = "";
+
+    const mu = document.getElementById("mu");
+    if (mu) mu.value = "";
+
+    const clientAmount = document.getElementById("clientAmount");
+    if (clientAmount) clientAmount.value = "";
+
+    const kElement = document.getElementById("k");
+    if (kElement) kElement.value = "";
+
+    const sElement = document.getElementById("s");
+    if (sElement) sElement.value = "";
+
+    const kEl = document.getElementById("kEl");
+    if (kEl) kEl.value = "";
+
+    const twEl = document.getElementById("twEl");
+    if (twEl) twEl.value = "";
+
+    const twqEl = document.getElementById("twqEl");
+    if (twqEl) twqEl.value = "";
 
     // limpa os resultados
     results.innerHTML = "";

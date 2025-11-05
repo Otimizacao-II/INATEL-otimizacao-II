@@ -14,7 +14,7 @@
     <nav>
       <ul id="menu">
         <li><a href="#" class="active" data-item="mm1">M / M / 1</a></li>
-        <li><a href="#" data-item="2">Método 2</a></li>
+        <li><a href="#" data-item="mms">M / M / s > 1</a></li>
         <li><a href="#" data-item="mm1k">M / M / 1 / K</a></li>
         <li><a href="#" data-item="4">Método 4</a></li>
         <li><a href="#" data-item="5">Método 5</a></li>
@@ -31,18 +31,20 @@
     <h1 id="page-title">Teoria das Filas</h1>
 
     <div class="inputs">
-    <input type="number" id="lambda" placeholder="Taxa de chegada (λ)">
-    <input type="number" id="mu" placeholder="Taxa de serviço (μ)">
-    <input type="number" id="clientAmount" placeholder="Qtd. de clientes (n)">
-    <button onclick="showResults()">Calcular</button>
+      <input type="number" id="lambda" required placeholder="Taxa de chegada (λ)">
+      <input type="number" id="mu" required placeholder="Taxa de serviço (μ)">
+      <input type="number" id="clientAmount" placeholder="Qtd. de clientes (n)">
+
+      <button onclick="showResults()">Calcular</button>
     </div>
 
     <div class="results" id="results"></div>
   </main>
 
-  <script src="../static/js/scripts.js"></script>
+  <script type="module" src="../static/js/scripts.js"></script>
   <script src="/static/js/show_results.js"></script>
-  <script type="module" src="/static/js/scripts.js"></script>
+  <script src="/static/js/mm1k.js"></script>
+  <script src="/static/js/mms.js"></script>
 </body>
 
 </html>

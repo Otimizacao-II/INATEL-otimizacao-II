@@ -1,3 +1,4 @@
+from .mms import mms_metrics
 import os
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import HTMLResponse
@@ -14,7 +15,6 @@ async def home(request: Request):
         "index.html",
         {"request": request, "title": "Home Page"},
     )
-
     return response
 
 
@@ -23,6 +23,7 @@ async def mm1_solver(request: Request):
     data = await request.json()
     lambdaValue = float(data["lambdaValue"])
     mu = float(data["mu"])
+    client_amount = int(data["clientAmount"])
 
     if lambdaValue <= 0 or mu <= 0:
         raise HTTPException(status_code=400, detail="λ e μ devem ser maiores que zero.")
@@ -53,6 +54,61 @@ async def mm1_solver(request: Request):
     ]
 
 
+@router.post("/mms")
+async def mms_solver(request: Request):
+    data = await request.json()
+
+    data = await request.json()
+    lambdaValue = float(data["lambdaValue"])
+    mu = float(data["mu"])
+    client_amount = int(data["clientAmount"])
+    s = int(data["s"])
+    kEl = int(data["kEl"])
+    twEl = float(data["twEl"])
+    twqEl = float(data["twqEl"])
+
+    try:
+        res = mms_metrics(lambdaValue, mu, s, twEl, twqEl, kEl)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+    out = [
+        {"name": "Taxa de chegada (λ)", "value": lambdaValue},
+        {"name": "Taxa de serviço (μ)", "value": mu},
+        {"name": "Servidores (s)", "value": s},
+        {"name": "Utilização do sistema (ρ)", "value": round(res["rho"], 4)},
+        {
+            "name": "Probabilidade de 0 clientes no sistema (P0)",
+            "value": round(res["P0"], 4),
+        },
+        {"name": "Probabilidade de esperar (Pw)", "value": round(res["Pw"], 4)},
+        {"name": "Média de clientes no sistema (L)", "value": round(res["L"], 4)},
+        {"name": "Média de clientes na fila (Lq)", "value": round(res["Lq"], 4)},
+        {"name": "Tempo médio no sistema (W)", "value": round(res["W"], 4)},
+        {"name": "Tempo médio na fila (Wq)", "value": round(res["Wq"], 4)},
+    ]
+    if res["P_N_gt_k"] is not None:
+        out.append(
+            {
+                "name": "Probabilidade de N > k (P(N>k))",
+                "value": round(res["P_N_gt_k"], 4),
+            }
+        )
+    if res["P_W_gt_t"] is not None:
+        out.append(
+            {"name": "Probabilidade W > t (P(W>t))", "value": round(res["P_W_gt_t"], 4)}
+        )
+    if res["P_Wq_gt_t"] is not None:
+        out.append(
+            {
+                "name": "Probabilidade Wq > t (P(Wq>t))",
+                "value": round(res["P_Wq_gt_t"], 4),
+            }
+        )
+
+    return out
+
+
 @router.post("/mm1k")
 async def mm1k_solver(request: Request):
     def P(n):
@@ -63,8 +119,6 @@ async def mm1k_solver(request: Request):
     mu = float(data["mu"])
     k = int(data["k"])
     client_amount = int(data["clientAmount"])
-
-    print(k)
 
     if lambda_value <= 0 or mu <= 0:
         raise HTTPException(status_code=400, detail="λ e μ devem ser maiores que zero.")
