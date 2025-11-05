@@ -4,32 +4,6 @@ export class MMS {
 
     // cria somente se ainda não existir
     if (!existingExtra) {
-      const firstElem = document.getElementById("clientAmount");
-      const inputS = document.createElement("input");
-      inputS.id = "s";
-      inputS.name = "s";
-      inputS.type = "number";
-      inputS.min = 1;
-      inputS.step = 1;
-      inputS.className = "form-control";
-      inputS.placeholder = "Nº de servidores (s)";
-      if (firstElem && firstElem.parentNode) {
-        firstElem.parentNode.insertBefore(inputS, firstElem.nextSibling);
-      }
-
-      const secondElem = document.getElementById("clientAmount");
-      const inputKEl = document.createElement("input");
-      inputKEl.id = "kEl";
-      inputKEl.name = "kEl";
-      inputKEl.type = "number";
-      inputKEl.min = 1;
-      inputKEl.step = 1;
-      inputKEl.className = "form-control";
-      inputKEl.placeholder = "k p/ P(N>k) (opcional)";
-      if (secondElem && secondElem.parentNode) {
-        secondElem.parentNode.insertBefore(inputKEl, secondElem.nextSibling);
-      }
-
       const thirdElement = document.getElementById("clientAmount");
       const inputTwEl = document.createElement("input");
       inputTwEl.id = "twEl";
@@ -55,6 +29,32 @@ export class MMS {
       if (fourthElem && fourthElem.parentNode) {
         fourthElem.parentNode.insertBefore(inputTwqEl, fourthElem.nextSibling);
       }
+    }
+
+    const firstElem = document.getElementById("clientAmount");
+    const inputS = document.createElement("input");
+    inputS.id = "s";
+    inputS.name = "s";
+    inputS.type = "number";
+    inputS.min = 1;
+    inputS.step = 1;
+    inputS.className = "form-control";
+    inputS.placeholder = "Nº de servidores (s)";
+    if (firstElem && firstElem.parentNode) {
+      firstElem.parentNode.insertBefore(inputS, firstElem.nextSibling);
+    }
+
+    const secondElem = document.getElementById("clientAmount");
+    const inputKEl = document.createElement("input");
+    inputKEl.id = "k";
+    inputKEl.name = "k";
+    inputKEl.type = "number";
+    inputKEl.min = 1;
+    inputKEl.step = 1;
+    inputKEl.className = "form-control";
+    inputKEl.placeholder = "Cap. do sistema (k)";
+    if (secondElem && secondElem.parentNode) {
+      secondElem.parentNode.insertBefore(inputKEl, secondElem.nextSibling);
     }
   }
 

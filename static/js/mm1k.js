@@ -11,7 +11,7 @@ export class MM1K {
       input.min = 1;
       input.step = 1;
       input.className = "form-control";
-      input.placeholder = "Cap. do sistema (K)";
+      input.placeholder = "Cap. do sistema (k)";
       if (elem && elem.parentNode) {
         elem.parentNode.insertBefore(input, elem.nextSibling);
       }

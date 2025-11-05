@@ -45,25 +45,11 @@ menu.addEventListener("click", (selectedMethod) => {
     if (data_item_selected === "mms") {
       mms.showRequiredFields();
       const s = document.getElementById("s");
-      const kEl = document.getElementById("kEl");
-      const twEl = document.getElementById("twEl");
-      const twqEl = document.getElementById("twqEl");
-
       if (s) s.setAttribute("required", "");
-      if (kEl) kEl.setAttribute("required", "");
-      if (twEl) twEl.setAttribute("required", "");
-      if (twqEl) twqEl.setAttribute("required", "");
     } else {
       mms.hideRequiredFields();
       const s = document.getElementById("s");
-      const kEl = document.getElementById("kEl");
-      const twEl = document.getElementById("twEl");
-      const twqEl = document.getElementById("twqEl");
-
       if (s) s.removeAttribute("required");
-      if (kEl) kEl.removeAttribute("required");
-      if (twEl) twEl.removeAttribute("required");
-      if (twqEl) twqEl.removeAttribute("required");
     }
 
     // limpa os inputs
@@ -81,9 +67,6 @@ menu.addEventListener("click", (selectedMethod) => {
 
     const sElement = document.getElementById("s");
     if (sElement) sElement.value = "";
-
-    const kEl = document.getElementById("kEl");
-    if (kEl) kEl.value = "";
 
     const twEl = document.getElementById("twEl");
     if (twEl) twEl.value = "";
