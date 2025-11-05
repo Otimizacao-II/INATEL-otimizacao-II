@@ -61,6 +61,7 @@ async def mms_solver(request: Request):
     lambdaValue = float(data["lambdaValue"])
     mu = float(data["mu"])
     s = int(data["s"])
+    kEl = int(data["kEl"])
     twEl = float(data["twEl"])
     twqEl = float(data["twqEl"])
 
@@ -70,7 +71,7 @@ async def mms_solver(request: Request):
         raise HTTPException(status_code=400, detail=str(e))
 
     out = [
-        {"name": "Taxa de chegada (λ)", "value": lam},
+        {"name": "Taxa de chegada (λ)", "value": lambdaValue},
         {"name": "Taxa de serviço (μ)", "value": mu},
         {"name": "Servidores (s)", "value": s},
         {"name": "Utilização do sistema (ρ)", "value": round(res["rho"], 4)},

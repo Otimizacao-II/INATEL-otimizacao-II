@@ -4,9 +4,10 @@ async function showResults() {
     mu: document.getElementById("mu") ? parseFloat(document.getElementById("mu").value) : 0,
     k: document.getElementById("k") ? parseInt(document.getElementById("k").value) : 0,
     clientAmount: document.getElementById("clientAmount") ? parseInt(document.getElementById("clientAmount").value) : 0,
-    // kEl: document.getElementById("kEl") ? parseInt(document.getElementById("kEl").value) : 0,
-    // twEl: document.getElementById("twEl") ? parseFloat(document.getElementById("twEl").value) : 0,
-    // twqEl: document.getElementById("twqEl") ? parseFloat(document.getElementById("twqEl").value) : 0,
+    s: document.getElementById("s") ? parseInt(document.getElementById("s").value) : 0,
+    kEl: document.getElementById("kEl") ? parseInt(document.getElementById("kEl").value) : 0,
+    twEl: document.getElementById("twEl") ? parseFloat(document.getElementById("twEl").value) : 0,
+    twqEl: document.getElementById("twqEl") ? parseFloat(document.getElementById("twqEl").value) : 0,
   };
 
   console.log(inputs.k)
