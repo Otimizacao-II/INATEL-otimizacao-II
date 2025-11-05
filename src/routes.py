@@ -1,6 +1,6 @@
 from .mms import mms_metrics
 import os
-from fastapi import APIRouter, Request, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 
@@ -21,9 +21,8 @@ async def home(request: Request):
 @router.post("/mm1")
 async def mm1_solver(request: Request):
     data = await request.json()
-    # aceita "lambdaValue" (padrão do seu front atual)
-    lambdaValue = data["lambdaValue"]
-    mu = data["mu"]
+    lambdaValue = float(data["lambdaValue"])
+    mu = float(data["mu"])
 
     if lambdaValue <= 0 or mu <= 0:
         raise HTTPException(status_code=400, detail="λ e μ devem ser maiores que zero.")
@@ -32,24 +31,127 @@ async def mm1_solver(request: Request):
             status_code=400, detail="O sistema é instável (λ deve ser menor que μ)."
         )
 
-    ρ = lambdaValue / mu
-    P0 = 1 - ρ
-    L = ρ / (1 - ρ)
-    Lq = (ρ**2) / (1 - ρ)
+    p = lambdaValue / mu
+    P0 = 1 - p
+    L = lambdaValue / (mu - lambdaValue)
+    Lq = (lambdaValue**2) / (mu * (mu - lambdaValue))
     W = 1 / (mu - lambdaValue)
     Wq = lambdaValue / (mu * (mu - lambdaValue))
 
     return [
         {"name": "Taxa de chegada (λ)", "value": lambdaValue},
         {"name": "Taxa de serviço (μ)", "value": mu},
-        {"name": "Utilização do sistema (ρ)", "value": round(ρ, 4)},
+        {"name": "Taxa de ocupação (ρ)", "value": round(p, 4)},
         {"name": "Probabilidade de 0 clientes no sistema (P0)", "value": round(P0, 4)},
         {"name": "Média de clientes no sistema (L)", "value": round(L, 4)},
         {"name": "Média de clientes na fila (Lq)", "value": round(Lq, 4)},
-        {"name": "Tempo médio no sistema (W)", "value": round(W, 4)},
-        {"name": "Tempo médio na fila (Wq)", "value": round(Wq, 4)},
+        {"name": "Tempo médio gasto no sistema por cliente (W)", "value": round(W, 4)},
+        {
+            "name": "Tempo médio de espera na fila por cliente (Wq)",
+            "value": round(Wq, 4),
+        },
     ]
 
+
+@router.post("/mms")
+async def mms_solver(request: Request):
+    data = await request.json()
+
+    data = await request.json()
+    lambdaValue = float(data["lambdaValue"])
+    mu = float(data["mu"])
+    s = int(data["s"])
+    twEl = float(data["twEl"])
+    twqEl = float(data["twqEl"])
+
+    try:
+        res = mms_metrics(lambdaValue, mu, s, twEl, twqEl, kEl)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+    out = [
+        {"name": "Taxa de chegada (λ)", "value": lam},
+        {"name": "Taxa de serviço (μ)", "value": mu},
+        {"name": "Servidores (s)", "value": s},
+        {"name": "Utilização do sistema (ρ)", "value": round(res["rho"], 4)},
+        {
+            "name": "Probabilidade de 0 clientes no sistema (P0)",
+            "value": round(res["P0"], 4),
+        },
+        {"name": "Probabilidade de esperar (Pw)", "value": round(res["Pw"], 4)},
+        {"name": "Média de clientes no sistema (L)", "value": round(res["L"], 4)},
+        {"name": "Média de clientes na fila (Lq)", "value": round(res["Lq"], 4)},
+        {"name": "Tempo médio no sistema (W)", "value": round(res["W"], 4)},
+        {"name": "Tempo médio na fila (Wq)", "value": round(res["Wq"], 4)},
+    ]
+    if res["P_N_gt_k"] is not None:
+        out.append(
+            {
+                "name": "Probabilidade de N > k (P(N>k))",
+                "value": round(res["P_N_gt_k"], 4),
+            }
+        )
+    if res["P_W_gt_t"] is not None:
+        out.append(
+            {"name": "Probabilidade W > t (P(W>t))", "value": round(res["P_W_gt_t"], 4)}
+        )
+    if res["P_Wq_gt_t"] is not None:
+        out.append(
+            {
+                "name": "Probabilidade Wq > t (P(Wq>t))",
+                "value": round(res["P_Wq_gt_t"], 4),
+            }
+        )
+
+    return out
+
+
+@router.post("/mm1k")
+async def mm1k_solver(request: Request):
+    def P(n):
+        return ((1 - p) / (1 - p ** (k + 1))) * (p**n)
+
+    data = await request.json()
+    lambda_value = float(data["lambdaValue"])
+    mu = float(data["mu"])
+    k = int(data["k"])
+    client_amount = int(data["clientAmount"])
+
+    print(k)
+
+    if lambda_value <= 0 or mu <= 0:
+        raise HTTPException(status_code=400, detail="λ e μ devem ser maiores que zero.")
+    if k <= 0:
+        raise HTTPException(status_code=400, detail="K deve ser maior que zero.")
+
+    p = lambda_value / mu
+    lambda_bar = lambda_value * (1 - P(k))
+    L = (p / (1 - p)) - ((k + 1) * (p ** (k + 1))) / (1 - p ** (k + 1))
+    Lq = L - (1 - P(0))
+    W = L / lambda_bar
+    Wq = Lq / lambda_bar
+
+    return [
+        {"name": "Taxa de chegada (λ)", "value": lambda_value},
+        {"name": "Taxa de serviço (μ)", "value": mu},
+        {"name": "Capacidade do sistema (K)", "value": k},
+        {"name": "Taxa de ocupação (ρ)", "value": round(p, 4)},
+        {
+            "name": "Probabilidade de 0 clientes no sistema (P0)",
+            "value": round(P(0), 4),
+        },
+        {
+            "name": f"Probabilidade de {client_amount} cliente(s) no sistema (P{client_amount})",
+            "value": round(P(client_amount), 4),
+        },
+        {"name": "Média de clientes no sistema (L)", "value": round(L, 4)},
+        {"name": "Média de clientes na fila (Lq)", "value": round(Lq, 4)},
+        {"name": "Tempo médio gasto no sistema por cliente (W)", "value": round(W, 4)},
+        {
+            "name": "Tempo médio de espera na fila por cliente (Wq)",
+            "value": round(Wq, 4),
+        },
+    ]
 
 
 @router.post("/mms")
@@ -130,19 +232,3 @@ async def mms_solver(request: Request):
         )
 
     return out
-
-
-# =============== GET /api/mms (teste rápido via navegador) ===============
-@router.get("/api/mms")
-def api_mms(
-    lam: float = Query(..., description="λ (por minuto)"),
-    mu: float = Query(..., description="μ (por minuto, por servidor)"),
-    s: int = Query(..., description="nº de servidores"),
-    tw: float | None = Query(None, description="t (min) para P(W>t)"),
-    twq: float | None = Query(None, description="t (min) para P(Wq>t)"),
-    k: int | None = Query(None, description="Para P(N>k)"),
-):
-    try:
-        return mms_metrics(lam, mu, s, t_w=tw, t_wq=twq, k=k)
-    except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))

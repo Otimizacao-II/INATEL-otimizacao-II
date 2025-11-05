@@ -52,10 +52,14 @@ body {
 }
 .inputs {
   display: flex;
+  flex-wrap: wrap;
   gap: 1rem;
+  justify-content: center;
   margin-bottom: 2rem;
 }
 input, button {
+  flex: 1 1 200px;
+  min-width: 180px;
   padding: 0.8rem 1rem;
   border: none;
   border-radius: 6px;

@@ -1,19 +1,21 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Teoria das Filas</title>
   <link rel="stylesheet" href="../static/css/styles.css" />
 </head>
+
 <body>
   <aside class="sidebar">
     <h2>Teoria das Filas</h2>
     <nav>
       <ul id="menu">
         <li><a href="#" class="active" data-item="mm1">M / M / 1</a></li>
-        <li><a href="#" data-item="mms">M / M / s</a></li>
-        <li><a href="#" data-item="3">Método 3</a></li>
+        <li><a href="#" data-item="mms">M / M / s > 1</a></li>
+        <li><a href="#" data-item="mm1k">M / M / 1 / K</a></li>
         <li><a href="#" data-item="4">Método 4</a></li>
         <li><a href="#" data-item="5">Método 5</a></li>
         <li><a href="#" data-item="6">Método 6</a></li>
@@ -29,16 +31,14 @@
     <h1 id="page-title">Teoria das Filas</h1>
 
     <div class="inputs">
-      <!-- Comuns (MM1 e MMS) -->
-      <input type="number" id="lambda" step="any" placeholder="Taxa de chegada (λ)">
-      <input type="number" id="mu" step="any" placeholder="Taxa de serviço (μ)">
+      <input type="number" id="lambda" required placeholder="Taxa de chegada (λ)">
+      <input type="number" id="mu" required placeholder="Taxa de serviço (μ)">
+      <input type="number" id="clientAmount" placeholder="Qtd. de clientes (n)">
 
-      <!-- Só para M/M/s -->
       <input type="number" id="s" step="1" min="1" placeholder="Servidores (s)">
-      <!-- opcionais (apenas se quiser ver probabilidades extras no M/M/s) -->
-      <input type="number" id="k" step="1" min="0" placeholder="k p/ P(N>k) (opcional)">
-      <input type="number" id="tw" step="any" min="0" placeholder="t p/ P(W>t) (opcional)">
-      <input type="number" id="twq" step="any" min="0" placeholder="t p/ P(Wq>t) (opcional)">
+      <!-- <input type="number" id="kEl" step="1" min="0" placeholder="k p/ P(N>k) (opcional)">
+      <input type="number" id="twEl" step="any" min="0" placeholder="t p/ P(W>t) (opcional)">
+      <input type="number" id="twqEl" step="any" min="0" placeholder="t p/ P(Wq>t) (opcional)"> -->
 
       <button onclick="showResults()">Calcular</button>
     </div>
@@ -46,6 +46,10 @@
     <div class="results" id="results"></div>
   </main>
 
-  <script src="../static/js/scripts.js"></script>
+  <script type="module" src="../static/js/scripts.js"></script>
+  <script src="/static/js/show_results.js"></script>
+  <script src="/static/js/mm1k.js"></script>
+  <script src="/static/js/mms.js"></script>
 </body>
+
 </html>

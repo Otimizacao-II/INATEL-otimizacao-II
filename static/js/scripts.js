@@ -1,3 +1,6 @@
+import { MM1K } from "./mm1k.js";
+import { MMS } from "./mms.js";
+
 // controla a seleção da sidebar
 const menu = document.getElementById("menu");
 const title = document.getElementById("page-title");
@@ -25,79 +28,56 @@ menu.addEventListener("click", (selectedMethod) => {
     // altera o título da página
     title.textContent = selectedMethod.target.textContent;
 
+    const data_item_selected = selectedMethod.target.dataset.item;
+
+    const mm1k = new MM1K();
+    if (data_item_selected === "mm1k") {
+      mm1k.showRequiredFields();
+      const k = document.getElementById("k");
+      if (k) k.setAttribute("required", "");
+    } else {
+      mm1k.hideRequiredFields();
+      const k = document.getElementById("k");
+      if (k) k.removeAttribute("required");
+    }
+
+    const mms = new MMS();
+    if (data_item_selected === "mms") {
+      mms.showRequiredFields();
+      const s = document.getElementById("s");
+      if (s) s.setAttribute("required", "");
+    } else {
+      mms.hideRequiredFields();
+      const s = document.getElementById("s");
+      if (s) s.removeAttribute("required");
+    }
+
     // limpa os inputs
-    document.getElementById("lambda").value = "";
-    document.getElementById("mu").value = "";
-    // (mínima adição) limpa campos extras se existirem
-    const s = document.getElementById("s");
-    const k = document.getElementById("k");
-    const tw = document.getElementById("tw");
-    const twq = document.getElementById("twq");
-    if (s) s.value = "";
-    if (k) k.value = "";
-    if (tw) tw.value = "";
-    if (twq) twq.value = "";
+    const lambda = document.getElementById("lambda");
+    if (lambda) lambda.value = "";
+
+    const mu = document.getElementById("mu");
+    if (mu) mu.value = "";
+
+    const clientAmount = document.getElementById("clientAmount");
+    if (clientAmount) clientAmount.value = "";
+
+    const kElement = document.getElementById("k");
+    if (kElement) kElement.value = "";
+
+    const sElement = document.getElementById("s");
+    if (sElement) sElement.value = "";
+
+    const kEl = document.getElementById("kEl");
+    if (kEl) kEl.value = "";
+
+    const twEl = document.getElementById("twEl");
+    if (twEl) twEl.value = "";
+
+    const twqEl = document.getElementById("twqEl");
+    if (twqEl) twqEl.value = "";
 
     // limpa os resultados
     results.innerHTML = "";
   }
-
 });
-
-async function showResults() {
-  // Pega os dados do formulário (sempre λ e μ)
-  const inputs = {
-    lambdaValue: parseFloat(document.getElementById("lambda").value),
-    mu: parseFloat(document.getElementById("mu").value)
-  };
-
-  const activeItem = document.querySelector("#menu .active");
-  const selectedMethod = activeItem.dataset.item; // "mm1" ou "mms"
-
-  // Se for M/M/s, inclui s (obrigatório) e opcionais k, tw, twq
-  if (selectedMethod === "mms") {
-    const sEl = document.getElementById("s");
-    if (!sEl || sEl.value === "") {
-      alert("Para M/M/s, informe s (número de servidores).");
-      return;
-    }
-    inputs.s = parseInt(sEl.value);
-
-    const kEl = document.getElementById("k");
-    const twEl = document.getElementById("tw");
-    const twqEl = document.getElementById("twq");
-
-    if (kEl && kEl.value !== "") inputs.k = parseInt(kEl.value);
-    if (twEl && twEl.value !== "") inputs.tw = parseFloat(twEl.value);
-    if (twqEl && twqEl.value !== "") inputs.twq = parseFloat(twqEl.value);
-  }
-
-  // JSON enviado pro FastAPI
-  try {
-    const res = await fetch(`/${selectedMethod}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(inputs),
-    });
-
-    const results = await res.json();
-
-    if (!res.ok) {
-      alert(`Erro: ${results.detail}`);
-    }
-
-    // Cria um elemento para cada resultado
-    const container = document.getElementById("results");
-    container.innerHTML = results
-      .map(result => `
-          <div class="card">
-            <h3>${result.name}</h3>
-            <p>${result.value}</p>
-          </div>
-        `)
-      .join("");
-  } catch (error) {
-    console.error('Error fetching results:', error);
-    alert('Erro de rede ou servidor. Verifique o console.');
-  }
-}
