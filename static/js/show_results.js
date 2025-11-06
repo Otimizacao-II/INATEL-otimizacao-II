@@ -4,6 +4,7 @@ async function showResults() {
     mu: document.getElementById("mu")?.value ? parseFloat(document.getElementById("mu").value) : 0,
     k: document.getElementById("k")?.value ? parseInt(document.getElementById("k").value) : 0,
     clientAmount: document.getElementById("clientAmount")?.value ? parseInt(document.getElementById("clientAmount").value) : 0,
+    time: document.getElementById("time")?.value ? parseFloat(document.getElementById("time").value) : 0,
     s: document.getElementById("s")?.value ? parseInt(document.getElementById("s").value) : 0,
     kEl: document.getElementById("kEl")?.value ? parseInt(document.getElementById("kEl").value) : 0,
     twEl: document.getElementById("twEl")?.value ? parseFloat(document.getElementById("twEl").value) : 0,

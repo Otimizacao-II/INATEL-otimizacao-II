@@ -31,9 +31,10 @@
     <h1 id="page-title">Teoria das Filas</h1>
 
     <div class="inputs">
-      <input type="number" id="lambda" required placeholder="Taxa de chegada (λ)">
-      <input type="number" id="mu" required placeholder="Taxa de serviço (μ)">
-      <input type="number" id="clientAmount" placeholder="Qtd. de clientes (n)">
+      <input type="number" id="lambda" min="0" required placeholder="Taxa de chegada (λ)">
+      <input type="number" id="mu" min="0" required placeholder="Taxa de serviço (μ)">
+      <input type="number" id="clientAmount" min="0" placeholder="Qtd. de clientes (n)">
+      <input type="number" id="time" placeholder="Tempo de espera (t)">
 
       <button onclick="showResults()">Calcular</button>
     </div>
