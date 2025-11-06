@@ -12,7 +12,7 @@ export class MMS {
       inputTwEl.min = 0;
       inputTwEl.step = "any";
       inputTwEl.className = "form-control";
-      inputTwEl.placeholder = "tw p/ P(Tw>tw) (opcional)";
+      inputTwEl.placeholder = "t p/ P(W>t)";
       if (thirdElement && thirdElement.parentNode) {
         thirdElement.parentNode.insertBefore(inputTwEl, thirdElement.nextSibling);
       }
@@ -25,10 +25,23 @@ export class MMS {
       inputTwqEl.min = 0;
       inputTwqEl.step = "any";
       inputTwqEl.className = "form-control";
-      inputTwqEl.placeholder = "twq p/ P(Twq>twq) (opcional)";
+      inputTwqEl.placeholder = "t p/ P(Wq>t)";
       if (fourthElem && fourthElem.parentNode) {
         fourthElem.parentNode.insertBefore(inputTwqEl, fourthElem.nextSibling);
       }
+    }
+
+    const secondElem = document.getElementById("clientAmount");
+    const inputKEl = document.createElement("input");
+    inputKEl.id = "kEl";
+    inputKEl.name = "kEl";
+    inputKEl.type = "number";
+    inputKEl.min = 1;
+    inputKEl.step = 1;
+    inputKEl.className = "form-control";
+    inputKEl.placeholder = "k p/ P(N>k)";
+    if (secondElem && secondElem.parentNode) {
+      secondElem.parentNode.insertBefore(inputKEl, secondElem.nextSibling);
     }
 
     const firstElem = document.getElementById("clientAmount");
@@ -44,18 +57,7 @@ export class MMS {
       firstElem.parentNode.insertBefore(inputS, firstElem.nextSibling);
     }
 
-    const secondElem = document.getElementById("clientAmount");
-    const inputKEl = document.createElement("input");
-    inputKEl.id = "k";
-    inputKEl.name = "k";
-    inputKEl.type = "number";
-    inputKEl.min = 1;
-    inputKEl.step = 1;
-    inputKEl.className = "form-control";
-    inputKEl.placeholder = "Cap. do sistema (k)";
-    if (secondElem && secondElem.parentNode) {
-      secondElem.parentNode.insertBefore(inputKEl, secondElem.nextSibling);
-    }
+
   }
 
   hideRequiredFields() {
