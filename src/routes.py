@@ -1,9 +1,9 @@
-from .mms import mms_metrics
 import os
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 import math
+from .mms import MMS
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 templates = Jinja2Templates(directory=os.path.join(BASE_DIR, "../templates"))
@@ -158,56 +158,48 @@ async def mm1_solver(request: Request):
 @router.post("/mms")
 async def mms_solver(request: Request):
     data = await request.json()
-
-    data = await request.json()
     lambdaValue = float(data["lambdaValue"])
     mu = float(data["mu"])
-    client_amount = int(data["clientAmount"])
+    n = int(data["clientAmount"])
+    t = float(data["time"])
     s = int(data["s"])
-    kEl = int(data["kEl"])
-    twEl = float(data["twEl"])
-    twqEl = float(data["twqEl"])
+    k = int(data["k"])
 
-    try:
-        res = mms_metrics(lambdaValue, mu, s, twEl, twqEl, kEl)
-    except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+    mms = MMS(lambdaValue, mu, s)
 
-    out = [
-        {"name": "Taxa de chegada (λ)", "value": lambdaValue},
-        {"name": "Taxa de serviço (μ)", "value": mu},
-        {"name": "Servidores (s)", "value": s},
-        {"name": "Utilização do sistema (ρ)", "value": round(res["rho"], 4)},
+    return [
+        {"name": "Taxa de ocupação (ρ)", "value": round(mms.ρ, 4)},
         {
             "name": "Probabilidade de 0 clientes no sistema (P0)",
-            "value": round(res["P0"], 4),
+            "value": round(mms.P0, 4),
         },
-        {"name": "Probabilidade de esperar (Pw)", "value": round(res["Pw"], 4)},
-        {"name": "Média de clientes no sistema (L)", "value": round(res["L"], 4)},
-        {"name": "Média de clientes na fila (Lq)", "value": round(res["Lq"], 4)},
-        {"name": "Tempo médio no sistema (W)", "value": round(res["W"], 4)},
-        {"name": "Tempo médio na fila (Wq)", "value": round(res["Wq"], 4)},
+        {
+            "name": f"Probabilidade de haver {n} clientes no sistema (P{n})",
+            "value": round(mms.P(n), 4),
+        },
+        {
+            "name": f"Probabilidade do tempo de espera no sistema (W > {t})",
+            "value": round(mms.P_W_gt_t(t), 4),
+        },
+        {
+            "name": f"Probabilidade do tempo de espera na fila (Wq > {t})",
+            "value": round(mms.P_Wq_gt_t(t), 4),
+        },
+        {"name": "Número médio de clientes na fila (Lq)", "value": round(mms.Lq(), 4)},
+        {
+            "name": "Tempo médio de espera na fila por cliente (Wq)",
+            "value": round(mms.Wq(), 4),
+        },
+        {"name": "Número médio de clientes no sistema (L)", "value": round(mms.L(), 4)},
+        {
+            "name": "Tempo médio gasto no sistema por cliente (W)",
+            "value": round(mms.W(), 4),
+        },
+        {
+            "name": f"Probabilidade de haver mais que {n} clientes no sistema P(N > {n})",
+            "value": round(mms.P_N_gt_n(n), 4),
+        },
     ]
-    if res["P_N_gt_k"] is not None:
-        out.append(
-            {
-                "name": "Probabilidade de N > k (P(N>k))",
-                "value": round(res["P_N_gt_k"], 4),
-            }
-        )
-    if res["P_W_gt_t"] is not None:
-        out.append(
-            {"name": "Probabilidade W > t (P(W>t))", "value": round(res["P_W_gt_t"], 4)}
-        )
-    if res["P_Wq_gt_t"] is not None:
-        out.append(
-            {
-                "name": "Probabilidade Wq > t (P(Wq>t))",
-                "value": round(res["P_Wq_gt_t"], 4),
-            }
-        )
-
-    return out
 
 
 @router.post("/mm1k")
