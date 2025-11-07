@@ -5,11 +5,9 @@ async function showResults() {
     k: document.getElementById("k")?.value ? parseInt(document.getElementById("k").value) : 0,
     clientAmount: document.getElementById("clientAmount")?.value ? parseInt(document.getElementById("clientAmount").value) : 0,
     time: document.getElementById("time")?.value ? parseFloat(document.getElementById("time").value) : 0,
-    s: document.getElementById("s")?.value ? parseInt(document.getElementById("s").value) : 0,
-    kEl: document.getElementById("kEl")?.value ? parseInt(document.getElementById("kEl").value) : 0,
-    twEl: document.getElementById("twEl")?.value ? parseFloat(document.getElementById("twEl").value) : 0,
-    twqEl: document.getElementById("twqEl")?.value ? parseFloat(document.getElementById("twqEl").value) : 0,
+    s: document.getElementById("channels")?.value ? parseInt(document.getElementById("channels").value) : 0,
   };
+  console.log('Inputs:', inputs);
 
   const activeItem = document.querySelector("#menu .active");
   const selectedMethod = activeItem.dataset.item;
