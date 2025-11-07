@@ -7,7 +7,6 @@ async function showResults() {
     time: document.getElementById("time")?.value ? parseFloat(document.getElementById("time").value) : 0,
     s: document.getElementById("channels")?.value ? parseInt(document.getElementById("channels").value) : 0,
   };
-  console.log('Inputs:', inputs);
 
   const activeItem = document.querySelector("#menu .active");
   const selectedMethod = activeItem.dataset.item;
