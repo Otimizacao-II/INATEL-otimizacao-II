@@ -246,3 +246,15 @@ async def mm1k_solver(request: Request):
             "value": round(Wq, 4),
         },
     ]
+
+@router.post("/mm1sk")
+async def mm1sk(request: Request):
+    data = await request.json()
+    lambdaValue = float(data["lambdaValue"])
+    mu = float(data["mu"])
+    n = int(data["clientAmount"])
+    t = float(data["time"])
+    s = int(data["s"])
+    k = int(data["k"])
+    N = int(data["population"])
+    
