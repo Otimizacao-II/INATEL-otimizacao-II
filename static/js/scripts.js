@@ -1,12 +1,12 @@
 import { MM1K } from "./mm1k.js";
 import { MMS } from "./mms.js";
+import { MM1N } from "./mm1n.js";
 
 // controla a seleção da sidebar
 const menu = document.getElementById("menu");
 const title = document.getElementById("page-title");
 
 document.addEventListener("DOMContentLoaded", () => {
-  // define o item ativo inicial
   const firstLink = menu.querySelector("a");
   if (firstLink) {
     firstLink.classList.add("active");
@@ -14,82 +14,54 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 });
 
-menu.addEventListener("click", (selectedMethod) => {
-  const results = document.getElementById("results");
-  if (selectedMethod.target.tagName === "A") {
-    selectedMethod.preventDefault();
+menu.addEventListener("click", (event) => {
+  const link = event.target.closest("a[data-item]");
+  if (!link) return;
+  event.preventDefault();
 
-    // remove o item selecionado anterior
-    document.querySelectorAll(".sidebar a").forEach(link => link.classList.remove("active"));
+  // ativa item
+  menu.querySelectorAll("a").forEach(a => a.classList.remove("active"));
+  link.classList.add("active");
+  title.textContent = link.textContent;
 
-    // Seta como "active" o item selecionado
-    selectedMethod.target.classList.add("active");
+  // limpa campos
+  const lambdaEl = document.getElementById("lambda");
+  if (lambdaEl) lambdaEl.value = "";
+  const muEl = document.getElementById("mu");
+  if (muEl) muEl.value = "";
+  const nEl = document.getElementById("clientAmount");
+  if (nEl) nEl.value = "";
+  const tEl = document.getElementById("time");
+  if (tEl) tEl.value = "";
 
-    // altera o título da página
-    title.textContent = selectedMethod.target.textContent;
+  // esconde campos extras por padrão
+  const mms = new MMS();
+  const mm1k = new MM1K();
+  const mm1n = new MM1N();
 
-    // const data_item_selected = selectedMethod.target.dataset.item;
-    // const mm1k = new MM1K();
-    // if (data_item_selected === "mm1k") {
-    //   mm1k.showRequiredFields();
-    //   const k = document.getElementById("k");
-    //   if (k) k.setAttribute("required", "");
-    // } else {
-    //   mm1k.hideRequiredFields();
-    //   const k = document.getElementById("k");
-    //   if (k) k.removeAttribute("required");
-    // }
+  mms.hideRequiredFields();
+  mm1k.hideRequiredFields();
+  mm1n.hideRequiredFields();
 
-    // const mms = new MMS();
-    // if (data_item_selected === "mms") {
-    //   mms.showRequiredFields();
-    //   const s = document.getElementById("s");
-    //   const kEl = document.getElementById("kEl");
-    //   const twEl = document.getElementById("twEl");
-    //   const twqEl = document.getElementById("twqEl");
-
-    //   if (s) s.setAttribute("required", "");
-    //   if (kEl) kEl.setAttribute("required", "");
-    //   if (twEl) twEl.setAttribute("required", "");
-    //   if (twqEl) twqEl.setAttribute("required", "");
-    // } else {
-    //   mms.hideRequiredFields();
-    //   const s = document.getElementById("s");
-    //   const kEl = document.getElementById("kEl");
-    //   const twEl = document.getElementById("twEl");
-    //   const twqEl = document.getElementById("twqEl");
-
-    //   if (s) s.removeAttribute("required");
-    //   if (kEl) kEl.removeAttribute("required");
-    //   if (twEl) twEl.removeAttribute("required");
-    //   if (twqEl) twqEl.removeAttribute("required");
-    // }
-
-    // limpa os inputs
-    
-    const lambda = document.getElementById("lambda");
-    if (lambda) lambda.value = "";
-
-    const mu = document.getElementById("mu");
-    if (mu) mu.value = "";
-
-    const clientAmount = document.getElementById("clientAmount");
-    if (clientAmount) clientAmount.value = "";
-
-    const time = document.getElementById("time");
-    if (time) time.value = "";
-
-    const channels = document.getElementById("channels");
-    if (channels) channels.value = "";
-
-    const kElement = document.getElementById("k");
-    if (kElement) kElement.value = "";
-
-    const population = document.getElementById("population");
-    if (population) population.value = "";
-
-
-    // limpa os resultados
-    results.innerHTML = "";
+  // mostra campos necessários conforme método
+  const selected = link.dataset.item;
+  if (selected === "mms") {
+    mms.showRequiredFields();
+  } else if (selected === "mm1k") {
+    mm1k.showRequiredFields();
+  } else if (selected === "mm1n") {
+    mm1n.showRequiredFields();
   }
+
+  // zera também valores de extras
+  const sEl = document.getElementById("s");
+  if (sEl) sEl.value = "";
+  const kEl = document.getElementById("k");
+  if (kEl) kEl.value = "";
+  const popEl = document.getElementById("population");
+  if (popEl) popEl.value = "";
+
+  // limpa resultados
+  const results = document.getElementById("results");
+  if (results) results.innerHTML = "";
 });
