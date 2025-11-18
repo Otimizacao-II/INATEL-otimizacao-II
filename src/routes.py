@@ -5,6 +5,7 @@ from fastapi.templating import Jinja2Templates
 import math
 
 from src.mmsk import MMSK
+from src.mmsn import MMSN
 from .mms import MMS
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -251,7 +252,7 @@ async def mm1k_solver(request: Request):
 
 
 @router.post("/mmsk")
-async def mm1sk(request: Request):
+async def mmsk(request: Request):
     data = await request.json()
     lambdaValue = float(data["lambdaValue"])
     mu = float(data["mu"])
@@ -273,4 +274,29 @@ async def mm1sk(request: Request):
         {"name": "Tempo médio de espera na fila", "value": round(mmsk.calc_Wq(), 4)},
         {"name": "Número médio de clientes no sistema", "value": round(mmsk.calc_L(), 4)},
         {"name": "Tempo médio gasto no sistema", "value": round(mmsk.calc_W(), 4)},
+    ]
+
+@router.post("/mmsn")
+async def mmsn(request: Request):
+    data = await request.json()
+    lambdaValue = float(data["lambdaValue"])
+    mu = float(data["mu"])
+    n = int(data["clientAmount"])
+    t = float(data["time"])
+    s = int(data["s"])
+    k = int(data["k"])
+    N = int(data["N"])
+    
+    mmsn = MMSN(lambdaValue, mu, s, N)
+    
+    return [
+        {"name": "Probabilidade de haver 0 cliente no sistema P(0)", "value": round(mmsn.P0, 4)},
+        {
+            "name": f"Probabilidade de haver {n} cliente(s) no sistema P({n})",
+            "value": round(mmsn.calc_P(n), 4),
+        },
+        {"name": "Número médio de clientes na fila (Lq)", "value": round(mmsn.calc_Lq(), 4)},
+        {"name": "Tempo médio de espera na fila (Wq)", "value": round(mmsn.calc_Wq(), 4)},
+        {"name": "Número médio de clientes no sistema (L)", "value": round(mmsn.calc_L(), 4)},
+        {"name": "Tempo médio gasto no sistema (W)", "value": round(mmsn.calc_W(), 4)},
     ]

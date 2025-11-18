@@ -10,20 +10,6 @@ class MMSK:
         self.ρ = λ / (s * μ)
         self.P0 = self.calc_P0()
 
-    # def calc_P0(self):
-    #     """Probabilidade de haver 0 clientes no sistema"""
-    #     λ, μ, s, k, ρ = self.λ, self.μ, self.s, self.k, self.ρ
-
-    #     sum1 = 0
-    #     for n in range(0, s):
-    #         sum1 += (((λ / μ) ** n) / math.factorial(n)) + (((λ / μ) ** s) / math.factorial(s))
-
-    #     sum2 = 0
-    #     for n in range(s + 1, k):
-    #         sum2 += ρ ** (n - s)
-
-    #     return 1 / (sum1 * sum2)
-
     def calc_P0(self):
         lam, mu, s, k = self.λ, self.μ, self.s, self.k
         r = lam / mu
