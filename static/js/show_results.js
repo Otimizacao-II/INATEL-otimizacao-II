@@ -14,8 +14,8 @@ async function showResults() {
 
   try {
     const res = await fetch(`/${selectedMethod}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify(inputs),
     });
 
@@ -29,14 +29,16 @@ async function showResults() {
     // Cria um elemento para cada resultado
     const container = document.getElementById("results");
     container.innerHTML = results
-      .map(result => `
+      .map(
+        (result) => `
           <div class="card">
             <h3>${result.name}</h3>
             <p>${result.value}</p>
           </div>
-        `)
+        `
+      )
       .join("");
   } catch (error) {
-    console.error('Error fetching results:', error);
+    console.error("Error fetching results:", error);
   }
 }

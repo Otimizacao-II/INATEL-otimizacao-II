@@ -17,17 +17,21 @@ body {
   gap: 1.5rem;
   border-right: 1px solid #1f2733;
 }
+
 .sidebar h2 {
   color: #00FF66;
   font-size: 1.2rem;
 }
+
 .sidebar ul {
   list-style: none;
   padding: 0;
 }
+
 .sidebar li {
   margin: 1rem 0;
 }
+
 .sidebar a {
   color: #aaa;
   text-decoration: none;
@@ -41,6 +45,7 @@ body {
   padding-left: 8px;
   transition: all 0.2s ease;
 }
+
 .sidebar a:hover {
   color: #00FF66;
 }
@@ -50,6 +55,7 @@ body {
   flex: 1;
   padding: 2rem;
 }
+
 .inputs {
   display: flex;
   flex-wrap: wrap;
@@ -65,10 +71,12 @@ input, button {
   border-radius: 6px;
   outline: none;
 }
+
 input {
   background: #161b22;
   color: #fff;
 }
+
 button {
   background: #00FF66;
   color: #000;
@@ -76,6 +84,7 @@ button {
   font-weight: bold;
   transition: transform 0.2s;
 }
+
 button:hover {
   transform: scale(1.05);
 }
@@ -115,6 +124,21 @@ button:hover {
 .card p {
   font-size: 2.5rem;
   font-weight: bold;
+}
+
+.form-group {
+  display: flex;
+  align-items: center;
+}
+
+.form-group input.form-control {
+  background: #161b22;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 0.8rem 1rem;
+  width: 200px;
+  margin: 0;
 }
 
 @media (max-width: 800px) {
