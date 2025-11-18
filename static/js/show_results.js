@@ -6,6 +6,7 @@ async function showResults() {
     clientAmount: document.getElementById("clientAmount")?.value ? parseInt(document.getElementById("clientAmount").value) : 0,
     time: document.getElementById("time")?.value ? parseFloat(document.getElementById("time").value) : 0,
     s: document.getElementById("channels")?.value ? parseInt(document.getElementById("channels").value) : 0,
+    N: document.getElementById("population")?.value ? parseInt(document.getElementById("population").value) : 0,
   };
 
   const activeItem = document.querySelector("#menu .active");

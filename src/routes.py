@@ -3,6 +3,8 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 import math
+
+from src.mmsk import MMSK
 from .mms import MMS
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -245,4 +247,30 @@ async def mm1k_solver(request: Request):
             "name": "Tempo médio de espera na fila por cliente (Wq)",
             "value": round(Wq, 4),
         },
+    ]
+
+
+@router.post("/mmsk")
+async def mm1sk(request: Request):
+    data = await request.json()
+    lambdaValue = float(data["lambdaValue"])
+    mu = float(data["mu"])
+    n = int(data["clientAmount"])
+    t = float(data["time"])
+    s = int(data["s"])
+    k = int(data["k"])
+    N = int(data["N"])
+
+    mmsk = MMSK(lambdaValue, mu, s, k)
+
+    return [
+        {"name": "Probabilidade de haver 0 cliente no sistema", "value": round(mmsk.P0, 4)},
+        {
+            "name": f"Probabilidade de haver {n} cliente(s) no sistema",
+            "value": round(mmsk.calc_P(n), 4),
+        },
+        {"name": "Número médio de clientes na fila", "value": round(mmsk.calc_Lq(), 4)},
+        {"name": "Tempo médio de espera na fila", "value": round(mmsk.calc_Wq(), 4)},
+        {"name": "Número médio de clientes no sistema", "value": round(mmsk.calc_L(), 4)},
+        {"name": "Tempo médio gasto no sistema", "value": round(mmsk.calc_W(), 4)},
     ]
