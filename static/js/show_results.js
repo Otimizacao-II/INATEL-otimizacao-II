@@ -1,21 +1,17 @@
 async function showResults() {
-  // Pega os dados do formulário
   const inputs = {
-    lambdaValue: parseFloat(document.getElementById("lambda").value),
-    mu: parseFloat(document.getElementById("mu").value),
-    k: parseInt(
-      document.getElementById("k") ? document.getElementById("k").value : 0
-    ),
-    n: parseInt(
-      document.getElementById("n") ? document.getElementById("n").value : 0
-    ),
-    clientAmount: parseInt(document.getElementById("clientAmount").value),
+    lambdaValue: document.getElementById("lambda")?.value ? parseFloat(document.getElementById("lambda").value) : 0,
+    mu: document.getElementById("mu")?.value ? parseFloat(document.getElementById("mu").value) : 0,
+    k: document.getElementById("k")?.value ? parseInt(document.getElementById("k").value) : 0,
+    clientAmount: document.getElementById("clientAmount")?.value ? parseInt(document.getElementById("clientAmount").value) : 0,
+    time: document.getElementById("time")?.value ? parseFloat(document.getElementById("time").value) : 0,
+    s: document.getElementById("channels")?.value ? parseInt(document.getElementById("channels").value) : 0,
+    N: document.getElementById("population")?.value ? parseInt(document.getElementById("population").value) : 0,
   };
 
   const activeItem = document.querySelector("#menu .active");
   const selectedMethod = activeItem.dataset.item;
 
-  // JSON enviado pro FastAPI
   try {
     const res = await fetch(`/${selectedMethod}`, {
       method: "POST",
@@ -28,6 +24,7 @@ async function showResults() {
     if (!res.ok) {
       alert(`Erro: ${results.detail}`);
     }
+
 
     // Cria um elemento para cada resultado
     const container = document.getElementById("results");
