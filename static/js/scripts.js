@@ -1,6 +1,7 @@
 import { MM1N } from "./mm1n.js";
 import { MM1K } from "./mm1k.js";
 import { MMS } from "./mms.js";
+import { NoInterruption } from "./no_interruption.js";
 
 // controla a seleção da sidebar
 const menu = document.getElementById("menu");
@@ -33,7 +34,18 @@ menu.addEventListener("click", (selectedMethod) => {
     // altera o título da página
     title.textContent = selectedMethod.target.textContent;
 
-//     const data_item_selected = selectedMethod.target.dataset.item;
+    const data_item_selected = selectedMethod.target.dataset.item;
+    console.log("Selected method:", data_item_selected);
+    const noInterruption = new NoInterruption();
+    if (data_item_selected === "no-interruption") {
+      noInterruption.showButtons();
+    } else {
+      noInterruption.hideButtons();
+      
+      const lambdaInputs = document.querySelectorAll('.class-input');
+      lambdaInputs.forEach(input => input.parentNode.removeChild(input));
+    }
+
 //     if (data_item_selected === "mm1k") {
 //       showRequiredFields();
 //       mm1n.hideRequiredFieldsN();

@@ -8,6 +8,7 @@ import math
 from src.mmsk import MMSK
 from src.mmsn import MMSN
 from .mms import MMS
+from .no_interruption import NoInterruption
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 templates = Jinja2Templates(directory=os.path.join(BASE_DIR, "../templates"))
@@ -251,19 +252,20 @@ async def mm1k_solver(request: Request):
         },
     ]
 
+
 @router.post("/mm1n")
 async def mm1n_solver(request: Request):
     data = await request.json()
-    lambda_value = float(data["lambdaValue"])  
-    mu = float(data["mu"])                     
-    N = int(data["n"])                         
+    lambda_value = float(data["lambdaValue"])
+    mu = float(data["mu"])
+    N = int(data["n"])
 
     if lambda_value <= 0 or mu <= 0:
         raise HTTPException(status_code=400, detail="λ e μ devem ser maiores que zero.")
     if N <= 0:
         raise HTTPException(status_code=400, detail="N deve ser maior que zero.")
 
-    ratios = [(N - i) * (lambda_value / mu) for i in range(N)]  
+    ratios = [(N - i) * (lambda_value / mu) for i in range(N)]
     products = [1]
     for i in range(1, N + 1):
         products.append(products[i - 1] * ratios[i - 1])
@@ -289,6 +291,7 @@ async def mm1n_solver(request: Request):
         {"name": "Tempo médio de espera na fila (Wq)", "value": round(Wq, 4)},
     ]
 
+
 @router.post("/mmsk")
 async def mmsk(request: Request):
     data = await request.json()
@@ -303,16 +306,23 @@ async def mmsk(request: Request):
     mmsk = MMSK(lambdaValue, mu, s, k)
 
     return [
-        {"name": "Probabilidade de haver 0 cliente no sistema", "value": round(mmsk.P0, 4)},
+        {
+            "name": "Probabilidade de haver 0 cliente no sistema",
+            "value": round(mmsk.P0, 4),
+        },
         {
             "name": f"Probabilidade de haver {n} cliente(s) no sistema",
             "value": round(mmsk.calc_P(n), 4),
         },
         {"name": "Número médio de clientes na fila", "value": round(mmsk.calc_Lq(), 4)},
         {"name": "Tempo médio de espera na fila", "value": round(mmsk.calc_Wq(), 4)},
-        {"name": "Número médio de clientes no sistema", "value": round(mmsk.calc_L(), 4)},
+        {
+            "name": "Número médio de clientes no sistema",
+            "value": round(mmsk.calc_L(), 4),
+        },
         {"name": "Tempo médio gasto no sistema", "value": round(mmsk.calc_W(), 4)},
     ]
+
 
 @router.post("/mmsn")
 async def mmsn(request: Request):
@@ -324,17 +334,83 @@ async def mmsn(request: Request):
     s = int(data["s"])
     k = int(data["k"])
     N = int(data["N"])
-    
+
     mmsn = MMSN(lambdaValue, mu, s, N)
-    
+
     return [
-        {"name": "Probabilidade de haver 0 cliente no sistema P(0)", "value": round(mmsn.P0, 4)},
+        {
+            "name": "Probabilidade de haver 0 cliente no sistema P(0)",
+            "value": round(mmsn.P0, 4),
+        },
         {
             "name": f"Probabilidade de haver {n} cliente(s) no sistema P({n})",
             "value": round(mmsn.calc_P(n), 4),
         },
-        {"name": "Número médio de clientes na fila (Lq)", "value": round(mmsn.calc_Lq(), 4)},
-        {"name": "Tempo médio de espera na fila (Wq)", "value": round(mmsn.calc_Wq(), 4)},
-        {"name": "Número médio de clientes no sistema (L)", "value": round(mmsn.calc_L(), 4)},
+        {
+            "name": "Número médio de clientes na fila (Lq)",
+            "value": round(mmsn.calc_Lq(), 4),
+        },
+        {
+            "name": "Tempo médio de espera na fila (Wq)",
+            "value": round(mmsn.calc_Wq(), 4),
+        },
+        {
+            "name": "Número médio de clientes no sistema (L)",
+            "value": round(mmsn.calc_L(), 4),
+        },
         {"name": "Tempo médio gasto no sistema (W)", "value": round(mmsn.calc_W(), 4)},
     ]
+
+
+@router.post("/no-interruption")
+async def no_interruption_solver(request: Request):
+    data = await request.json()
+    lambdaValue = float(data["lambdaValue"])
+    mu = float(data["mu"])
+    s = int(data["s"])
+    k = int(data["k"])
+    lambda1 = float(data["lambdaValue1"])
+    lambda2 = float(data["lambdaValue2"])
+    lambda3 = float(data["lambdaValue3"])
+    lambda4 = float(data["lambdaValue4"])
+
+    no_interruption = NoInterruption(
+        lambdaValue, mu, s, k, lambda1, lambda2, lambda3, lambda4
+    )
+
+    lambdas = [lambda1, lambda2, lambda3, lambda4]
+    results = []
+
+    for i, value in enumerate(lambdas):
+        if value > 0:
+            k_class = i + 1
+
+            results.append(
+                {
+                    "name": f"Tempo médio no sistema (W{k_class}) da classe {k_class}",
+                    "value": round(no_interruption.calc_W(k_class), 4),
+                }
+            )
+
+            results.append(
+                {
+                    "name": f"Número médio no sistema (L{k_class}) da classe {k_class}",
+                    "value": round(no_interruption.calc_L(k_class), 4),
+                }
+            )
+
+            results.append(
+                {
+                    "name": f"Tempo médio na fila (Wq{k_class}) da classe {k_class}",
+                    "value": round(no_interruption.calc_Wq(k_class), 4),
+                }
+            )
+
+            results.append(
+                {
+                    "name": f"Número médio na fila (Lq{k_class}) da classe {k_class}",
+                    "value": round(no_interruption.calc_Lq(k_class), 4),
+                }
+            )
+
+    return results
