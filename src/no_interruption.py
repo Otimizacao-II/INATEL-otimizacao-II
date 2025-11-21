@@ -41,6 +41,7 @@ class NoInterruption:
         return (1 / (part1 * part2 * part3)) + 1 / μ
 
     def calc_Wq(self, k):
+        """Tempo médio de espera na fila para classe k"""
         return self.calc_W(k) - 1 / self.μ
 
     def calc_L(self, k):

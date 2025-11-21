@@ -9,6 +9,7 @@ from src.mmsk import MMSK
 from src.mmsn import MMSN
 from .mms import MMS
 from .no_interruption import NoInterruption
+from .with_interruption import WithInterruption
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 templates = Jinja2Templates(directory=os.path.join(BASE_DIR, "../templates"))
@@ -360,6 +361,59 @@ async def mmsn(request: Request):
         },
         {"name": "Tempo médio gasto no sistema (W)", "value": round(mmsn.calc_W(), 4)},
     ]
+
+
+@router.post("/with-interruption")
+async def with_interruption_solver(request: Request):
+    data = await request.json()
+    lambdaValue = float(data["lambdaValue"])
+    mu = float(data["mu"])
+    s = int(data["s"])
+    k = int(data["k"])
+    lambda1 = float(data["lambdaValue1"])
+    lambda2 = float(data["lambdaValue2"])
+    lambda3 = float(data["lambdaValue3"])
+    lambda4 = float(data["lambdaValue4"])
+
+    with_interruption = WithInterruption(
+        lambdaValue, mu, s, k, lambda1, lambda2, lambda3, lambda4
+    )
+
+    lambdas = [lambda1, lambda2, lambda3, lambda4]
+    results = []
+
+    for i, value in enumerate(lambdas):
+        if value > 0:
+            k_class = i + 1
+
+            results.append(
+                {
+                    "name": f"Tempo médio no sistema (W{k_class}) da classe {k_class}",
+                    "value": round(with_interruption.calc_W(k_class), 4),
+                }
+            )
+
+            results.append(
+                {
+                    "name": f"Número médio no sistema (L{k_class}) da classe {k_class}",
+                    "value": round(with_interruption.calc_L(k_class), 4),
+                }
+            )
+
+            results.append(
+                {
+                    "name": f"Tempo médio na fila (Wq{k_class}) da classe {k_class}",
+                    "value": round(with_interruption.calc_Wq(k_class), 4),
+                }
+            )
+
+            results.append(
+                {
+                    "name": f"Número médio na fila (Lq{k_class}) da classe {k_class}",
+                    "value": round(with_interruption.calc_Lq(k_class), 4),
+                }
+            )
+    return results
 
 
 @router.post("/no-interruption")

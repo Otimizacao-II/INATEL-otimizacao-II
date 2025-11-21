@@ -35,34 +35,34 @@ menu.addEventListener("click", (selectedMethod) => {
     title.textContent = selectedMethod.target.textContent;
 
     const data_item_selected = selectedMethod.target.dataset.item;
-    console.log("Selected method:", data_item_selected);
+
     const noInterruption = new NoInterruption();
-    if (data_item_selected === "no-interruption") {
+    if (data_item_selected === "no-interruption" || data_item_selected === "with-interruption") {
       noInterruption.showButtons();
     } else {
       noInterruption.hideButtons();
-      
+
       const lambdaInputs = document.querySelectorAll('.class-input');
       lambdaInputs.forEach(input => input.parentNode.removeChild(input));
     }
 
-//     if (data_item_selected === "mm1k") {
-//       showRequiredFields();
-//       mm1n.hideRequiredFieldsN();
-//     } else {
-//       hideRequiredFields();
-//     }
-//     if (data_item_selected === "mm1n") {
-//       hideRequiredFields();
-//       mm1n.showRequiredFieldsN();
-//     } else {
-//       mm1n.hideRequiredFieldsN();
-//     }
+    //     if (data_item_selected === "mm1k") {
+    //       showRequiredFields();
+    //       mm1n.hideRequiredFieldsN();
+    //     } else {
+    //       hideRequiredFields();
+    //     }
+    //     if (data_item_selected === "mm1n") {
+    //       hideRequiredFields();
+    //       mm1n.showRequiredFieldsN();
+    //     } else {
+    //       mm1n.hideRequiredFieldsN();
+    //     }
 
-//     // limpa os inputs e resultados
-//     document.getElementById("lambda").value = "";
-//     document.getElementById("mu").value = "";
-//     document.getElementById("clientAmount").value = "";
+    //     // limpa os inputs e resultados
+    //     document.getElementById("lambda").value = "";
+    //     document.getElementById("mu").value = "";
+    //     document.getElementById("clientAmount").value = "";
     // const data_item_selected = selectedMethod.target.dataset.item;
     // const mm1k = new MM1K();
     // if (data_item_selected === "mm1k") {
@@ -101,7 +101,7 @@ menu.addEventListener("click", (selectedMethod) => {
     // }
 
     // limpa os inputs
-    
+
     const lambda = document.getElementById("lambda");
     if (lambda) lambda.value = "";
 
