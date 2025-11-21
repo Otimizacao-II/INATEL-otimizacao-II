@@ -253,6 +253,38 @@ async def mm1k_solver(request: Request):
     ]
 
 
+@router.post("/mmsk")
+async def mmsk(request: Request):
+    data = await request.json()
+    lambdaValue = float(data["lambdaValue"])
+    mu = float(data["mu"])
+    n = int(data["clientAmount"])
+    t = float(data["time"])
+    s = int(data["s"])
+    k = int(data["k"])
+    N = int(data["N"])
+
+    mmsk = MMSK(lambdaValue, mu, s, k)
+
+    return [
+        {
+            "name": "Probabilidade de haver 0 cliente no sistema",
+            "value": round(mmsk.P0, 4),
+        },
+        {
+            "name": f"Probabilidade de haver {n} cliente(s) no sistema",
+            "value": round(mmsk.calc_P(n), 4),
+        },
+        {"name": "Número médio de clientes na fila", "value": round(mmsk.calc_Lq(), 4)},
+        {"name": "Tempo médio de espera na fila", "value": round(mmsk.calc_Wq(), 4)},
+        {
+            "name": "Número médio de clientes no sistema",
+            "value": round(mmsk.calc_L(), 4),
+        },
+        {"name": "Tempo médio gasto no sistema", "value": round(mmsk.calc_W(), 4)},
+    ]
+
+
 @router.post("/mm1n")
 async def mm1n_solver(request: Request):
     data = await request.json()
@@ -289,38 +321,6 @@ async def mm1n_solver(request: Request):
         {"name": "Taxa efetiva de chegada (λe)", "value": round(lambda_eff, 4)},
         {"name": "Tempo médio no sistema (W)", "value": round(W, 4)},
         {"name": "Tempo médio de espera na fila (Wq)", "value": round(Wq, 4)},
-    ]
-
-
-@router.post("/mmsk")
-async def mmsk(request: Request):
-    data = await request.json()
-    lambdaValue = float(data["lambdaValue"])
-    mu = float(data["mu"])
-    n = int(data["clientAmount"])
-    t = float(data["time"])
-    s = int(data["s"])
-    k = int(data["k"])
-    N = int(data["N"])
-
-    mmsk = MMSK(lambdaValue, mu, s, k)
-
-    return [
-        {
-            "name": "Probabilidade de haver 0 cliente no sistema",
-            "value": round(mmsk.P0, 4),
-        },
-        {
-            "name": f"Probabilidade de haver {n} cliente(s) no sistema",
-            "value": round(mmsk.calc_P(n), 4),
-        },
-        {"name": "Número médio de clientes na fila", "value": round(mmsk.calc_Lq(), 4)},
-        {"name": "Tempo médio de espera na fila", "value": round(mmsk.calc_Wq(), 4)},
-        {
-            "name": "Número médio de clientes no sistema",
-            "value": round(mmsk.calc_L(), 4),
-        },
-        {"name": "Tempo médio gasto no sistema", "value": round(mmsk.calc_W(), 4)},
     ]
 
 
