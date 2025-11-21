@@ -7,6 +7,10 @@ async function showResults() {
     time: document.getElementById("time")?.value ? parseFloat(document.getElementById("time").value) : 0,
     s: document.getElementById("channels")?.value ? parseInt(document.getElementById("channels").value) : 0,
     N: document.getElementById("population")?.value ? parseInt(document.getElementById("population").value) : 0,
+    lambdaValue1: document.getElementById("lambda1")?.value ? parseFloat(document.getElementById("lambda1").value) : 0,
+    lambdaValue2: document.getElementById("lambda2")?.value ? parseFloat(document.getElementById("lambda2").value) : 0,
+    lambdaValue3: document.getElementById("lambda3")?.value ? parseFloat(document.getElementById("lambda3").value) : 0,
+    lambdaValue4: document.getElementById("lambda4")?.value ? parseFloat(document.getElementById("lambda4").value) : 0,
   };
 
   const activeItem = document.querySelector("#menu .active");

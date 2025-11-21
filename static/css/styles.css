@@ -78,11 +78,24 @@ input {
 }
 
 button {
-  background: #00FF66;
   color: #000;
   cursor: pointer;
   font-weight: bold;
   transition: transform 0.2s;
+}
+
+#calculate {
+  background: #00FF66;
+}
+
+#add-classes {
+  background: #00aaff;
+  display: none;
+}
+
+#remove-classes {
+  background: #ff6200;
+  display: none;
 }
 
 button:hover {
@@ -91,10 +104,9 @@ button:hover {
 
 .results {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: 1rem;
   width: 100%;
-  max-width: 1000px;
 }
 
 .card {
