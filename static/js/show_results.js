@@ -27,6 +27,7 @@ async function showResults() {
 
     if (!res.ok) {
       alert(`Erro: ${results.detail}`);
+      return;
     }
 
 

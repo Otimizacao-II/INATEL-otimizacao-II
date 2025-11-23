@@ -290,7 +290,7 @@ async def mm1n_solver(request: Request):
     data = await request.json()
     lambda_value = float(data["lambdaValue"])
     mu = float(data["mu"])
-    N = int(data["n"])
+    N = int(data["N"])
 
     if lambda_value <= 0 or mu <= 0:
         raise HTTPException(status_code=400, detail="λ e μ devem ser maiores que zero.")
