@@ -362,6 +362,65 @@ async def mmsn(request: Request):
     ]
 
 
+@router.post("/mg1")
+async def mg1_solver(request: Request):
+    """
+    M/G/1 — Pollaczek–Khinchine
+    Entradas (JSON):
+      - lambdaValue (λ > 0)
+      - mu (μ > 0)
+      - cv2 (opcional) -> coeficiente de variação ao quadrado do tempo de serviço
+    Saídas: P0, ρ, Lq, L, Wq, W e o CV² utilizado (mesmo formato de lista de cards).
+    """
+    data = await request.json()
+    return _mg1_from_payload(data)
+
+
+def _mg1_from_payload(data: dict):
+    # extrai lambda e mu
+    try:
+        lmbda = float(str(data.get("lambdaValue", "")).strip())
+        mu = float(str(data.get("mu", "")).strip())
+    except Exception:
+        raise HTTPException(
+            status_code=400, detail="Parâmetros λ (lambdaValue) e μ (mu) inválidos."
+        )
+
+    # cv2 é opcional (default 1.0). Se vier vazio, usa 1.0.
+    cv2_raw = data.get("cv2", None)
+    cv2 = (
+        1.0
+        if cv2_raw is None or str(cv2_raw).strip() == ""
+        else float(str(cv2_raw).strip())
+    )
+
+    # chama a lógica isolada
+    try:
+        res = mg1_core(lmbda, mu, cv2)
+    except ValueError as e:
+        # converte erros de validação em HTTP 400
+        raise HTTPException(status_code=400, detail=str(e))
+
+    # formata no mesmo padrão do front (lista de cards)
+    return [
+        {"name": "Taxa de chegada (λ)", "value": lmbda},
+        {"name": "Taxa de serviço (μ)", "value": mu},
+        {"name": "Coef. de variação ao quadrado (CV²)", "value": round(res["cv2"], 4)},
+        {
+            "name": "Probabilidade de 0 clientes no sistema (P0)",
+            "value": round(res["P0"], 4),
+        },
+        {"name": "Taxa de ocupação (ρ)", "value": round(res["rho"], 4)},
+        {"name": "Número médio de clientes na fila (Lq)", "value": round(res["Lq"], 4)},
+        {
+            "name": "Número médio de clientes no sistema (L)",
+            "value": round(res["L"], 4),
+        },
+        {"name": "Tempo médio de espera na fila (Wq)", "value": round(res["Wq"], 4)},
+        {"name": "Tempo médio no sistema (W)", "value": round(res["W"], 4)},
+    ]
+
+
 @router.post("/no-interruption")
 async def no_interruption_solver(request: Request):
     data = await request.json()
