@@ -1,15 +1,82 @@
-import { MM1N } from "./mm1n.js";
-import { MM1K } from "./mm1k.js";
-import { MMS } from "./mms.js";
+// static/js/scripts.js
 
 // controla a seleção da sidebar
 const menu = document.getElementById("menu");
 const title = document.getElementById("page-title");
 
-const mm1n = new MM1N();
+// cache de módulos ESM já carregados
+const modCache = {};
+
+// util: carrega módulo sob demanda e retorna a classe exportada (named ou default)
+async function loadClass(modPath, exportName) {
+  try {
+    let mod = modCache[modPath];
+    if (!mod) {
+      mod = await import(modPath);
+      modCache[modPath] = mod;
+    }
+    // tenta export nomeado; cai pra default se não houver
+    return mod[exportName] || mod.default || null;
+  } catch (e) {
+    console.error(`Falha ao importar ${modPath}`, e);
+    return null;
+  }
+}
+
+// instancia atual para poder esconder campos ao trocar de método
+let currentHandler = null;
+
+// esconde campos comuns (fallback caso o handler não exponha hide/show)
+function genericHide() {
+  const ids = ["cv2"];
+  ids.forEach((id) => {
+    const el = document.getElementById(id);
+    if (el && el.parentNode) el.parentNode.removeChild(el);
+  });
+
+  // reexibe campos base (usados por outros métodos)
+  ["s", "k", "population"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = "";
+  });
+}
+
+// mostra/oculta campos específicos via handler (quando existir)
+function callHide(handler) {
+  try {
+    if (!handler) return;
+    if (typeof handler.hideRequiredFieldsN === "function") handler.hideRequiredFieldsN();
+    if (typeof handler.hideRequiredFields === "function") handler.hideRequiredFields();
+  } catch (e) {
+    // fallback para nunca quebrar o menu
+    genericHide();
+  }
+}
+
+function callShow(handler, selected) {
+  try {
+    if (!handler) return;
+    // preferir método específico, senão o genérico
+    if (typeof handler.showRequiredFieldsN === "function" && selected === "mm1n") {
+      handler.showRequiredFieldsN();
+    } else if (typeof handler.showRequiredFields === "function") {
+      handler.showRequiredFields();
+    }
+  } catch (e) {
+    console.warn("showRequiredFields falhou; seguindo sem campos extras.", e);
+  }
+}
+
+// limpa inputs base
+function clearInputs() {
+  const clear = (id) => {
+    const el = document.getElementById(id);
+    if (el) el.value = "";
+  };
+  ["lambda", "mu", "clientAmount", "time", "s", "k", "population", "cv2"].forEach(clear);
+}
 
 document.addEventListener("DOMContentLoaded", () => {
-  // define o item ativo inicial
   const firstLink = menu.querySelector("a");
   if (firstLink) {
     firstLink.classList.add("active");
@@ -17,102 +84,46 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 });
 
-menu.addEventListener("click", (selectedMethod) => {
+// troca de método com import dinâmico
+menu.addEventListener("click", async (evt) => {
   const results = document.getElementById("results");
-  if (selectedMethod.target.tagName === "A") {
-    selectedMethod.preventDefault();
+  const link = evt.target.closest("a[data-item]");
+  if (!link) return;
 
-    // remove o item selecionado anterior
-    document
-      .querySelectorAll(".sidebar a")
-      .forEach((link) => link.classList.remove("active"));
+  evt.preventDefault();
 
-    // seta como "active" o item selecionado
-    selectedMethod.target.classList.add("active");
+  // ativo no menu
+  document.querySelectorAll(".sidebar a").forEach((a) => a.classList.remove("active"));
+  link.classList.add("active");
+  title.textContent = link.textContent;
 
-    // altera o título da página
-    title.textContent = selectedMethod.target.textContent;
+  const selected = link.dataset.item;
 
-//     const data_item_selected = selectedMethod.target.dataset.item;
-//     if (data_item_selected === "mm1k") {
-//       showRequiredFields();
-//       mm1n.hideRequiredFieldsN();
-//     } else {
-//       hideRequiredFields();
-//     }
-//     if (data_item_selected === "mm1n") {
-//       hideRequiredFields();
-//       mm1n.showRequiredFieldsN();
-//     } else {
-//       mm1n.hideRequiredFieldsN();
-//     }
+  // esconde tudo do método anterior
+  callHide(currentHandler);
+  genericHide();
 
-//     // limpa os inputs e resultados
-//     document.getElementById("lambda").value = "";
-//     document.getElementById("mu").value = "";
-//     document.getElementById("clientAmount").value = "";
-    // const data_item_selected = selectedMethod.target.dataset.item;
-    // const mm1k = new MM1K();
-    // if (data_item_selected === "mm1k") {
-    //   mm1k.showRequiredFields();
-    //   const k = document.getElementById("k");
-    //   if (k) k.setAttribute("required", "");
-    // } else {
-    //   mm1k.hideRequiredFields();
-    //   const k = document.getElementById("k");
-    //   if (k) k.removeAttribute("required");
-    // }
-
-    // const mms = new MMS();
-    // if (data_item_selected === "mms") {
-    //   mms.showRequiredFields();
-    //   const s = document.getElementById("s");
-    //   const kEl = document.getElementById("kEl");
-    //   const twEl = document.getElementById("twEl");
-    //   const twqEl = document.getElementById("twqEl");
-
-    //   if (s) s.setAttribute("required", "");
-    //   if (kEl) kEl.setAttribute("required", "");
-    //   if (twEl) twEl.setAttribute("required", "");
-    //   if (twqEl) twqEl.setAttribute("required", "");
-    // } else {
-    //   mms.hideRequiredFields();
-    //   const s = document.getElementById("s");
-    //   const kEl = document.getElementById("kEl");
-    //   const twEl = document.getElementById("twEl");
-    //   const twqEl = document.getElementById("twqEl");
-
-    //   if (s) s.removeAttribute("required");
-    //   if (kEl) kEl.removeAttribute("required");
-    //   if (twEl) twEl.removeAttribute("required");
-    //   if (twqEl) twqEl.removeAttribute("required");
-    // }
-
-    // limpa os inputs
-    
-    const lambda = document.getElementById("lambda");
-    if (lambda) lambda.value = "";
-
-    const mu = document.getElementById("mu");
-    if (mu) mu.value = "";
-
-    const clientAmount = document.getElementById("clientAmount");
-    if (clientAmount) clientAmount.value = "";
-
-    const time = document.getElementById("time");
-    if (time) time.value = "";
-
-    const channels = document.getElementById("channels");
-    if (channels) channels.value = "";
-
-    const kElement = document.getElementById("k");
-    if (kElement) kElement.value = "";
-
-    const population = document.getElementById("population");
-    if (population) population.value = "";
-
-
-    // limpa os resultados
-    results.innerHTML = "";
+  // carrega sob demanda o handler do método selecionado
+  let HandlerClass = null;
+  if (selected === "mm1k") {
+    HandlerClass = await loadClass("./mm1k.js", "MM1K");
+  } else if (selected === "mms") {
+    HandlerClass = await loadClass("./mms.js", "MMS");
+  } else if (selected === "mm1n") {
+    HandlerClass = await loadClass("./mm1n.js", "MM1N");
+  } else if (selected === "mg1" || selected === "7") {
+    HandlerClass = await loadClass("./mg1.js", "MG1");
+  } else {
+    // métodos sem JS específico (ex.: mmsk, mmsn, etc.)
+    HandlerClass = null;
   }
+
+  currentHandler = HandlerClass ? new HandlerClass() : null;
+
+  // mostra campos do método atual (se houver)
+  callShow(currentHandler, selected);
+
+  // limpa inputs e resultados
+  clearInputs();
+  if (results) results.innerHTML = "";
 });

@@ -1,16 +1,32 @@
 async function showResults() {
-  const inputs = {
-    lambdaValue: document.getElementById("lambda")?.value ? parseFloat(document.getElementById("lambda").value) : 0,
-    mu: document.getElementById("mu")?.value ? parseFloat(document.getElementById("mu").value) : 0,
-    k: document.getElementById("k")?.value ? parseInt(document.getElementById("k").value) : 0,
-    clientAmount: document.getElementById("clientAmount")?.value ? parseInt(document.getElementById("clientAmount").value) : 0,
-    time: document.getElementById("time")?.value ? parseFloat(document.getElementById("time").value) : 0,
-    s: document.getElementById("channels")?.value ? parseInt(document.getElementById("channels").value) : 0,
-    N: document.getElementById("population")?.value ? parseInt(document.getElementById("population").value) : 0,
+  const vFloat = (id) => {
+    const el = document.getElementById(id);
+    return el && el.value !== "" ? parseFloat(el.value) : 0;
+  };
+  const vInt = (id) => {
+    const el = document.getElementById(id);
+    return el && el.value !== "" ? parseInt(el.value) : 0;
   };
 
+  const inputs = {
+    lambdaValue: vFloat("lambda"),
+    mu: vFloat("mu"),
+    k: vInt("k"),
+    clientAmount: vInt("clientAmount"),
+    time: vFloat("time"),
+    s: vInt("s"),                          // ← era "channels"; agora está correto
+    N: vInt("population"),
+  };
+
+  // inclui cv2 somente se o campo existir (M/G/1)
+  const cv2El = document.getElementById("cv2");
+  if (cv2El && cv2El.value !== "") {
+    inputs.cv2 = parseFloat(cv2El.value);
+  }
+
   const activeItem = document.querySelector("#menu .active");
-  const selectedMethod = activeItem.dataset.item;
+  const selectedMethod = activeItem?.dataset?.item;
+  if (!selectedMethod) return;
 
   try {
     const res = await fetch(`/${selectedMethod}`, {
@@ -19,26 +35,45 @@ async function showResults() {
       body: JSON.stringify(inputs),
     });
 
-    const results = await res.json();
+    const container = document.getElementById("results");
+    let results;
 
-    if (!res.ok) {
-      alert(`Erro: ${results.detail}`);
+    try {
+      results = await res.json();
+    } catch {
+      results = null;
     }
 
+    if (!res.ok) {
+      const msg = results?.detail || `Erro HTTP ${res.status}`;
+      container.innerHTML = `
+        <div class="card error">
+          <h3>Erro</h3>
+          <p>${msg}</p>
+        </div>
+      `;
+      return;
+    }
 
-    // Cria um elemento para cada resultado
-    const container = document.getElementById("results");
-    container.innerHTML = results
+    // renderiza cards
+    container.innerHTML = (results || [])
       .map(
-        (result) => `
+        (r) => `
           <div class="card">
-            <h3>${result.name}</h3>
-            <p>${result.value}</p>
+            <h3>${r.name}</h3>
+            <p>${r.value}</p>
           </div>
         `
       )
       .join("");
   } catch (error) {
     console.error("Error fetching results:", error);
+    const container = document.getElementById("results");
+    container.innerHTML = `
+      <div class="card error">
+        <h3>Erro</h3>
+        <p>${error.message || error}</p>
+      </div>
+    `;
   }
 }
