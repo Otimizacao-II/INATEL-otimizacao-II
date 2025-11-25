@@ -52,7 +52,7 @@ class MMS:
         """Probabilidade do tempo de espera no sistema (W) > t"""
         s, μ, ρ, λ, P0 = self.s, self.μ, self.ρ, self.λ, self.P0
         op1 = P0 * ((λ / μ) ** s) / (math.factorial(s) * (1 - ρ))
-        op2 = (1 - math.exp(-μ * t * (s - 1 - λ / μ))) / (s - 1 - λ / μ)
+        op2 = (1 - math.exp(-μ * t * (s - 1 - (λ / μ)))) / (s - 1 - (λ / μ))
 
         op3 = 1 + op1 * op2
         return math.exp(-μ * t) * op3

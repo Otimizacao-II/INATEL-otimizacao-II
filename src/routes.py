@@ -150,14 +150,14 @@ async def mm1_solver(request: Request):
             "name": "Tempo médio de espera na fila por cliente (Wq)",
             "value": round(Wq, 4),
         },
-        {
-            "name": f"Probabilidade de ocorrer {n} chegadas em {t}",
-            "value": round(P_A_n_in_t(n, t), 4),
-        },
-        {
-            "name": f"Probabilidade de ocorrer {n} atendimentos em {t}",
-            "value": round(P_D_n_in_t(n, t), 4),
-        },
+        # {
+        #     "name": f"Probabilidade de ocorrer {n} chegadas em {t}",
+        #     "value": round(P_A_n_in_t(n, t), 4),
+        # },
+        # {
+        #     "name": f"Probabilidade de ocorrer {n} atendimentos em {t}",
+        #     "value": round(P_D_n_in_t(n, t), 4),
+        # },
     ]
 
 
@@ -370,10 +370,22 @@ async def with_interruption_solver(request: Request):
     mu = float(data["mu"])
     s = int(data["s"])
     k = int(data["k"])
-    lambda1 = float(data["lambdaValue1"])
-    lambda2 = float(data["lambdaValue2"])
-    lambda3 = float(data["lambdaValue3"])
-    lambda4 = float(data["lambdaValue4"])
+    if data["lambdaValue1"]:
+        lambda1 = float(data["lambdaValue1"])
+    else :
+        lambda1 = 0.0
+    if data["lambdaValue2"]:
+        lambda2 = float(data["lambdaValue2"])
+    else :
+        lambda2 = 0.0
+    if data["lambdaValue3"]:
+        lambda3 = float(data["lambdaValue3"])
+    else :
+        lambda3 = 0.0
+    if data["lambdaValue4"]:
+        lambda4 = float(data["lambdaValue4"])
+    else :
+        lambda4 = 0.0
 
     with_interruption = WithInterruption(
         lambdaValue, mu, s, k, lambda1, lambda2, lambda3, lambda4
