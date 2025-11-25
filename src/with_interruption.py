@@ -102,12 +102,12 @@ class WithInterruption:
         """Número médio de clientes na fila"""
 
         if self.s == 1:
+            lambdas = [self.λ1, self.λ2, self.λ3, self.λ4]
             λ = lambdas[k - 1]
             μ = self.μ
             sum1 = 0
             for i in range(0, k):
                 sum1 += lambdas[i]
-            lambdas = [self.λ1, self.λ2, self.λ3, self.λ4]
             s = self.s
             return self.calc_L(k) - (sum1 / self.μ)
         else:
