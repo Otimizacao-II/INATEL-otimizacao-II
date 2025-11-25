@@ -113,13 +113,14 @@ menu.addEventListener("click", async (evt) => {
 
   // carrega sob demanda o handler do método selecionado
   let HandlerClass = null;
-  if (selected === "mm1k") {
-    HandlerClass = await loadClass("./mm1k.js", "MM1K");
-  } else if (selected === "mms") {
-    HandlerClass = await loadClass("./mms.js", "MMS");
-  } else if (selected === "mm1n") {
-    HandlerClass = await loadClass("./mm1n.js", "MM1N");
-  } else if (selected === "mg1") {
+  // if (selected === "mm1k") {
+  //   HandlerClass = await loadClass("./mm1k.js", "MM1K");
+  // } else if (selected === "mms") {
+  //   HandlerClass = await loadClass("./mms.js", "MMS");
+  // } else if (selected === "mm1n") {
+  //   HandlerClass = await loadClass("./mm1n.js", "MM1N");
+  // } else if (selected === "mg1") {
+  if (selected === "mg1") {
     HandlerClass = await loadClass("./mg1.js", "MG1");
   } else if (selected === "no-interruption") {
     HandlerClass = await loadClass("./no_interruption.js", "NoInterruption");
