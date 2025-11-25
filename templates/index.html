@@ -19,7 +19,7 @@
         <li><a href="#" data-item="mmsk">M / M / s > 1 / K</a></li>
         <li><a href="#" data-item="mm1n">M / M / 1 / N</a></li>
         <li><a href="#" data-item="mmsn">M / M / s > 1 / N</a></li>
-        <li><a href="#" data-item="7">Método 7</a></li>
+        <li><a href="#" data-item="mg1">M / G / 1</a></li>
         <li><a href="#" data-item="8">Método 8</a></li>
         <li><a href="#" data-item="no-interruption">Prioridade sem Interrupção</a></li>
       </ul>
@@ -34,24 +34,26 @@
       <input type="number" id="mu" min="0" required placeholder="Taxa de serviço (μ)">
       <input type="number" id="clientAmount" min="0" placeholder="Qtd. de clientes (n)">
       <input type="number" id="time" placeholder="Tempo de espera (t)">
-      <input type="number" id="channels" placeholder="Número de canais (s)">
+      <input type="number" id="s" placeholder="Número de canais (s)">
       <input type="number" id="k" placeholder="Capacidade do sistema (K)">
       <input type="number" id="population" placeholder="Tamanho da população (N)">
 
+      <!-- Botões usados pelo método "Prioridade sem Interrupção" -->
       <button id="add-classes">Adicionar classes</button>
       <button id="remove-classes">Remover classes</button>
 
-
+      <!-- O campo CV² é inserido dinamicamente pelo mg1.js quando M/G/1 é selecionado -->
       <button id="calculate" onclick="showResults()">Calcular</button>
     </div>
 
     <div class="results" id="results"></div>
   </main>
 
+  <!-- scripts -->
   <script type="module" src="../static/js/scripts.js"></script>
   <script src="/static/js/show_results.js"></script>
-  <script src="/static/js/no_interruption.js"></script>
-
+  <!-- Não carregar mm1k.js, mms.js, mm1n.js, mg1.js, no_interruption.js diretamente aqui;
+       eles são importados sob demanda dentro de scripts.js -->
 </body>
 
 </html>
