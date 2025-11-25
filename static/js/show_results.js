@@ -21,7 +21,7 @@ async function showResults() {
     k: document.getElementById("k")?.value ? parseInt(document.getElementById("k").value) : 0,
     clientAmount: document.getElementById("clientAmount")?.value ? parseInt(document.getElementById("clientAmount").value) : 0,
     time: document.getElementById("time")?.value ? parseFloat(document.getElementById("time").value) : 0,
-    s: document.getElementById("channels")?.value ? parseInt(document.getElementById("channels").value) : 0,
+    s: document.getElementById("s")?.value ? parseInt(document.getElementById("s").value) : 0,
     N: document.getElementById("population")?.value ? parseInt(document.getElementById("population").value) : 0,
     lambdaValue1: document.getElementById("lambda1")?.value ? parseFloat(document.getElementById("lambda1").value) : 0,
     lambdaValue2: document.getElementById("lambda2")?.value ? parseFloat(document.getElementById("lambda2").value) : 0,

@@ -26,7 +26,6 @@ class NoInterruption:
             sum1 += (r**j) / math.factorial(j)
 
         part1 = (math.factorial(s) * (((s * μ) - λ) / (r**s)) * sum1) + (s * μ)
-        print((((s * μ) - λ) / (r**s)))
 
         sum2 = 0
         for i in range(0, k):
