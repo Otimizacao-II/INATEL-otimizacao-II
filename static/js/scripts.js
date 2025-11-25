@@ -122,7 +122,7 @@ menu.addEventListener("click", async (evt) => {
   // } else if (selected === "mg1") {
   if (selected === "mg1") {
     HandlerClass = await loadClass("./mg1.js", "MG1");
-  } else if (selected === "no-interruption") {
+  } else if (selected === "no-interruption" || selected === "with-interruption") {
     HandlerClass = await loadClass("./no_interruption.js", "NoInterruption");
   } else {
     // métodos sem JS específico (ex.: mmsk, mmsn, mm1 etc.)
