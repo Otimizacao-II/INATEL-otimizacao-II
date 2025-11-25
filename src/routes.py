@@ -8,6 +8,7 @@ from src.mmsk import MMSK
 from src.mmsn import MMSN
 from .mms import MMS
 from src.mmg1 import mg1_core
+from .no_interruption import NoInterruption
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 templates = Jinja2Templates(directory=os.path.join(BASE_DIR, "../templates"))
@@ -252,80 +253,6 @@ async def mm1k_solver(request: Request):
     ]
 
 
-@router.post("/mm1n")
-async def mm1n_solver(request: Request):
-    data = await request.json()
-    lambda_value = float(data["lambdaValue"])
-    mu = float(data["mu"])
-
-    # aceita N em "N", "population" ou "n" (compat)
-    N_raw = data.get("N", None)
-    if N_raw is None:
-        N_raw = data.get("population", None)
-    if N_raw is None:
-        N_raw = data.get("n", None)
-    if N_raw is None:
-        raise HTTPException(status_code=400, detail="Informe N (ou population).")
-    N = int(N_raw)
-
-    if lambda_value <= 0 or mu <= 0:
-        raise HTTPException(status_code=400, detail="λ e μ devem ser maiores que zero.")
-    if N <= 0:
-        raise HTTPException(status_code=400, detail="N deve ser maior que zero.")
-
-    ratio = (lambda_value / mu)
-
-    # coeficientes não normalizados c_n (c0=1; c_n = c_{n-1} * (N-(n-1)) * (λ/μ))
-    coeff = [1.0]
-    for n in range(1, N + 1):
-        coeff.append(coeff[-1] * (N - (n - 1)) * ratio)
-
-    normalizer = sum(coeff)
-    if normalizer <= 0:
-        raise HTTPException(status_code=500, detail="Falha na normalização das probabilidades.")
-
-    P0 = 1.0 / normalizer
-    P = [P0 * c for c in coeff]
-
-    L = sum(n * P[n] for n in range(N + 1))
-    busy = 1.0 - P0          # servidor ocupado (ρ)
-    Lq = L - busy
-    lambda_eff = lambda_value * (N - L)
-
-    if lambda_eff <= 0:
-        W = 0.0
-        Wq = 0.0
-    else:
-        W = L / lambda_eff
-        Wq = Lq / lambda_eff
-
-    results = [
-        {"name": "Taxa de chegada (λ)", "value": lambda_value},
-        {"name": "Taxa de serviço (μ)", "value": mu},
-        {"name": "População total (N)", "value": N},
-        {"name": "Probabilidade de 0 clientes no sistema (P0)", "value": round(P0, 6)},
-        {"name": "Média de clientes no sistema (L)", "value": round(L, 4)},
-        {"name": "Média de clientes na fila (Lq)", "value": round(Lq, 4)},
-        {"name": "Taxa efetiva de chegada (λe)", "value": round(lambda_eff, 4)},
-        {"name": "Tempo médio no sistema (W)", "value": round(W, 4)},
-        {"name": "Tempo médio de espera na fila (Wq)", "value": round(Wq, 4)},
-    ]
-
-    # Se veio clientAmount e for > 0 (evita duplicar P0), retorna P(n)
-    if "clientAmount" in data:
-        try:
-            n_spec = int(data["clientAmount"])
-            if 0 < n_spec <= N:
-                results.append({
-                    "name": f"Probabilidade de {n_spec} cliente(s) no sistema (P{n_spec})",
-                    "value": round(P[n_spec], 6)
-                })
-        except Exception:
-            pass
-
-    return results
-
-
 @router.post("/mmsk")
 async def mmsk(request: Request):
     data = await request.json()
@@ -340,15 +267,60 @@ async def mmsk(request: Request):
     mmsk = MMSK(lambdaValue, mu, s, k)
 
     return [
-        {"name": "Probabilidade de haver 0 cliente no sistema", "value": round(mmsk.P0, 4)},
+        {
+            "name": "Probabilidade de haver 0 cliente no sistema",
+            "value": round(mmsk.P0, 4),
+        },
         {
             "name": f"Probabilidade de haver {n} cliente(s) no sistema",
             "value": round(mmsk.calc_P(n), 4),
         },
         {"name": "Número médio de clientes na fila", "value": round(mmsk.calc_Lq(), 4)},
         {"name": "Tempo médio de espera na fila", "value": round(mmsk.calc_Wq(), 4)},
-        {"name": "Número médio de clientes no sistema", "value": round(mmsk.calc_L(), 4)},
+        {
+            "name": "Número médio de clientes no sistema",
+            "value": round(mmsk.calc_L(), 4),
+        },
         {"name": "Tempo médio gasto no sistema", "value": round(mmsk.calc_W(), 4)},
+    ]
+
+
+@router.post("/mm1n")
+async def mm1n_solver(request: Request):
+    data = await request.json()
+    lambda_value = float(data["lambdaValue"])
+    mu = float(data["mu"])
+    N = int(data["N"])
+
+    if lambda_value <= 0 or mu <= 0:
+        raise HTTPException(status_code=400, detail="λ e μ devem ser maiores que zero.")
+    if N <= 0:
+        raise HTTPException(status_code=400, detail="N deve ser maior que zero.")
+
+    ratios = [(N - i) * (lambda_value / mu) for i in range(N)]
+    products = [1]
+    for i in range(1, N + 1):
+        products.append(products[i - 1] * ratios[i - 1])
+
+    P0 = 1 / sum(products)
+    P = [P0 * p for p in products]
+
+    L = sum(n * P[n] for n in range(N + 1))
+    Lq = L - (1 - P[0])
+    lambda_eff = lambda_value * (N - L)
+    W = L / lambda_eff if lambda_eff > 0 else 0.0
+    Wq = Lq / lambda_eff if lambda_eff > 0 else 0.0
+
+    return [
+        {"name": "Taxa de chegada (λ)", "value": lambda_value},
+        {"name": "Taxa de serviço (μ)", "value": mu},
+        {"name": "População total (N)", "value": N},
+        {"name": "Probabilidade de 0 clientes no sistema (P0)", "value": round(P0, 6)},
+        {"name": "Média de clientes no sistema (L)", "value": round(L, 4)},
+        {"name": "Média de clientes na fila (Lq)", "value": round(Lq, 4)},
+        {"name": "Taxa efetiva de chegada (λe)", "value": round(lambda_eff, 4)},
+        {"name": "Tempo médio no sistema (W)", "value": round(W, 4)},
+        {"name": "Tempo médio de espera na fila (Wq)", "value": round(Wq, 4)},
     ]
 
 
@@ -366,16 +338,82 @@ async def mmsn(request: Request):
     mmsn = MMSN(lambdaValue, mu, s, N)
 
     return [
-        {"name": "Probabilidade de haver 0 cliente no sistema P(0)", "value": round(mmsn.P0, 4)},
+        {
+            "name": "Probabilidade de haver 0 cliente no sistema P(0)",
+            "value": round(mmsn.P0, 4),
+        },
         {
             "name": f"Probabilidade de haver {n} cliente(s) no sistema P({n})",
             "value": round(mmsn.calc_P(n), 4),
         },
-        {"name": "Número médio de clientes na fila (Lq)", "value": round(mmsn.calc_Lq(), 4)},
-        {"name": "Tempo médio de espera na fila (Wq)", "value": round(mmsn.calc_Wq(), 4)},
-        {"name": "Número médio de clientes no sistema (L)", "value": round(mmsn.calc_L(), 4)},
+        {
+            "name": "Número médio de clientes na fila (Lq)",
+            "value": round(mmsn.calc_Lq(), 4),
+        },
+        {
+            "name": "Tempo médio de espera na fila (Wq)",
+            "value": round(mmsn.calc_Wq(), 4),
+        },
+        {
+            "name": "Número médio de clientes no sistema (L)",
+            "value": round(mmsn.calc_L(), 4),
+        },
         {"name": "Tempo médio gasto no sistema (W)", "value": round(mmsn.calc_W(), 4)},
     ]
+
+
+@router.post("/no-interruption")
+async def no_interruption_solver(request: Request):
+    data = await request.json()
+    lambdaValue = float(data["lambdaValue"])
+    mu = float(data["mu"])
+    s = int(data["s"])
+    k = int(data["k"])
+    lambda1 = float(data["lambdaValue1"])
+    lambda2 = float(data["lambdaValue2"])
+    lambda3 = float(data["lambdaValue3"])
+    lambda4 = float(data["lambdaValue4"])
+
+    no_interruption = NoInterruption(
+        lambdaValue, mu, s, k, lambda1, lambda2, lambda3, lambda4
+    )
+
+    lambdas = [lambda1, lambda2, lambda3, lambda4]
+    results = []
+
+    for i, value in enumerate(lambdas):
+        if value > 0:
+            k_class = i + 1
+
+            results.append(
+                {
+                    "name": f"Tempo médio no sistema (W{k_class}) da classe {k_class}",
+                    "value": round(no_interruption.calc_W(k_class), 4),
+                }
+            )
+
+            results.append(
+                {
+                    "name": f"Número médio no sistema (L{k_class}) da classe {k_class}",
+                    "value": round(no_interruption.calc_L(k_class), 4),
+                }
+            )
+
+            results.append(
+                {
+                    "name": f"Tempo médio na fila (Wq{k_class}) da classe {k_class}",
+                    "value": round(no_interruption.calc_Wq(k_class), 4),
+                }
+            )
+
+            results.append(
+                {
+                    "name": f"Número médio na fila (Lq{k_class}) da classe {k_class}",
+                    "value": round(no_interruption.calc_Lq(k_class), 4),
+                }
+            )
+
+    return results
 
 
 @router.post("/mg1")
@@ -390,6 +428,7 @@ async def mg1_solver(request: Request):
     """
     data = await request.json()
     return _mg1_from_payload(data)
+
 
 def _mg1_from_payload(data: dict):
     # extrai lambda e mu

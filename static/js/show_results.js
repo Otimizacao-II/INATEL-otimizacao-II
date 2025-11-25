@@ -14,7 +14,7 @@ async function showResults() {
     k: vInt("k"),
     clientAmount: vInt("clientAmount"),
     time: vFloat("time"),
-    s: vInt("s"),                          // ← era "channels"; agora está correto
+    s: vInt("s"),
     N: vInt("population"),
   };
 
@@ -24,9 +24,22 @@ async function showResults() {
     inputs.cv2 = parseFloat(cv2El.value);
   }
 
+  // inclui lambdas opcionais do no-interruption se existirem
+  const addLambdaOpt = (id, key) => {
+    const el = document.getElementById(id);
+    if (el && el.value !== "") inputs[key] = parseFloat(el.value);
+  };
+  addLambdaOpt("lambda1", "lambdaValue1");
+  addLambdaOpt("lambda2", "lambdaValue2");
+  addLambdaOpt("lambda3", "lambdaValue3");
+  addLambdaOpt("lambda4", "lambdaValue4");
+
   const activeItem = document.querySelector("#menu .active");
-  const selectedMethod = activeItem?.dataset?.item;
+  let selectedMethod = activeItem?.dataset?.item || "";
   if (!selectedMethod) return;
+
+  // fallback legado: se ainda vier "7", envia para /mg1
+  if (selectedMethod === "7") selectedMethod = "mg1";
 
   try {
     const res = await fetch(`/${selectedMethod}`, {
@@ -37,7 +50,6 @@ async function showResults() {
 
     const container = document.getElementById("results");
     let results;
-
     try {
       results = await res.json();
     } catch {
