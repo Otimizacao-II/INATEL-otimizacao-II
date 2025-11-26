@@ -7,107 +7,100 @@ class WithInterruption:
         self.μ = μ
         self.s = s
         self.k = k
-        self.λ1 = λ1
-        self.λ2 = λ2
-        self.λ3 = λ3
-        self.λ4 = λ4
+        self.lambdas = [λ1, λ2, λ3, λ4]
 
-    def _mm_s_W(self, λ_total: float) -> float:
-        """
-        Calcula o tempo médio no sistema W de uma fila M/M/s.
-        Funciona para qualquer s ≥ 1.
-        """
-        s = self.s
+    def _calc_W_s1(self, k):
         μ = self.μ
+        ρs = [lam / μ for lam in self.lambdas]
 
-        if λ_total <= 0:
-            return 0.0
+        sum_before = sum(ρs[i] for i in range(k - 1))
+        sum_upto = sum(ρs[i] for i in range(k))
 
-        ρ = λ_total / (s * μ)
-        if ρ >= 1:
-            raise ValueError("Sistema instável: λ_total >= s * μ")
+        denom = (1 - sum_before) * (1 - sum_upto)
+        if denom <= 0:
+            raise ValueError("Sistema instável para s = 1.")
+
+        return (1 / μ) / denom
+
+    def _calc_s2_P0(self, λ_total):
+        μ = self.μ
+        s = 2
 
         a = λ_total / μ
+        ρ = λ_total / (s * μ)
 
-        soma = sum((a ** n) / math.factorial(n) for n in range(s))
-        soma += (a ** s) / (math.factorial(s) * (1 - ρ))
-        P0 = 1 / soma
+        soma = 0
+        soma += (a ** 0) / math.factorial(0)
+        soma += (a ** 1) / math.factorial(1)
 
-        Lq = (P0 * (a ** s) * ρ) / (math.factorial(s) * (1 - ρ) ** 2)
+        soma += (a ** 2) / (2 * (1 - ρ))
 
-        L = Lq + (λ_total / μ)
-        W = L / λ_total
-        return W
+        return 1 / soma
 
-    def _compute_Ws_s_greater_1(self):
+    def _calc_W_s2(self, k):
         """
-        Calcula W_k para todas as classes quando s >= 2,
-        usando a propriedade do M/M/s agregado.
+        Implementação exata do slide para s = 2.
         """
-        lambdas = [self.λ1, self.λ2, self.λ3, self.λ4]
-        lams = [lam for lam in lambdas if lam > 0]
-        K = len(lams)
+        lambdas = [lam for lam in self.lambdas if lam > 0]
+        λ_total = sum(lambdas)
 
-        if K == 0:
-            return []
+        μ = self.μ
+        s = 2
+        ρ = λ_total / (s * μ)
 
-        Ws = [None] * (K + 1) 
+        if ρ >= 1:
+            raise ValueError("Sistema instável para s = 2.")
 
-        λ1 = lams[0]
-        Ws[1] = self._mm_s_W(λ1)
+        P0 = self._calc_s2_P0(λ_total)
 
-        for m in range(2, K + 1):
-            λ_sum = sum(lams[:m])
-            W_mix = self._mm_s_W(λ_sum)
+        λ1 = lambdas[0]
 
-            num_prev = sum(lams[i - 1] * Ws[i] for i in range(1, m))
-            λ_m = lams[m - 1]
+        Lq1 = (P0 * (λ_total / μ) ** 2 * ρ) / (2 * (1 - ρ) ** 2)
 
-            Ws[m] = (λ_sum * W_mix - num_prev) / λ_m
+        L1 = Lq1 + (λ1 / μ)
+        W1 = L1 / λ1
 
-        return Ws
+        if k == 1:
+            return W1
+
+        Ws = {1: W1}
+
+        for i in range(2, k + 1):
+            λi = lambdas[i - 1]
+            λ_sum = sum(lambdas[:i])
+
+            W_mix = 1 / (μ - λ_sum)
+
+            num = sum(lambdas[j - 1] * Ws[j] for j in range(1, i))
+            Ws[i] = (λ_sum * W_mix - num) / λi
+
+        return Ws[k]
+
 
     def calc_W(self, k):
-        """Tempo médio no sistema da classe k"""
-        s = self.s
-        μ = self.μ
-        lambdas = [self.λ1, self.λ2, self.λ3, self.λ4]
-
+        lambdas = self.lambdas
         if k < 1 or k > 4 or lambdas[k - 1] <= 0:
             return 0.0
 
-        if s == 1:
-            ρs = [lam / μ for lam in lambdas]
+        if self.s == 1:
+            return self._calc_W_s1(k)
 
-            sum_before = sum(ρs[i] for i in range(k - 1))
-            sum_upto = sum(ρs[i] for i in range(k))
+        if self.s == 2:
+            return self._calc_W_s2(k)
 
-            denom = (1 - sum_before) * (1 - sum_upto)
-            if denom <= 0:
-                raise ValueError("Sistema instável (s=1).")
-
-            return (1 / μ) / denom
-
-        Ws = self._compute_Ws_s_greater_1()
-        if k >= len(Ws):
-            return 0.0
-        return Ws[k]
 
     def calc_Wq(self, k):
         W = self.calc_W(k)
         return W - (1 / self.μ) if W > 0 else 0.0
 
     def calc_L(self, k):
-        lambdas = [self.λ1, self.λ2, self.λ3, self.λ4]
-        λk = lambdas[k - 1]
+        λk = self.lambdas[k - 1]
         if λk <= 0:
             return 0.0
-        Wk = self.calc_W(k)
-        return λk * Wk
+        return λk * self.calc_W(k)
 
     def calc_Lq(self, k):
-        lambdas = [self.λ1, self.λ2, self.λ3, self.λ4]
-        λk = lambdas[k - 1]
+        λk = self.lambdas[k - 1]
         if λk <= 0:
             return 0.0
         return λk * self.calc_Wq(k)
