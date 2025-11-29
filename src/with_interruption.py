@@ -7,121 +7,100 @@ class WithInterruption:
         self.μ = μ
         self.s = s
         self.k = k
-        self.ρ = λ / (s * μ)
-        self.λ1 = λ1
-        self.λ2 = λ2
-        self.λ3 = λ3
-        self.λ4 = λ4
+        self.lambdas = [λ1, λ2, λ3, λ4]
 
-    def calc_P0(self, k):
-        """Probabilidade do sistema estar vazio (P₀)"""
-        s = self.s
-        
-        if s == 1:
-            lambdas = [self.λ1, self.λ2, self.λ3, self.λ4]
-            λ = lambdas[k - 1]
-            μ = self.μ
-            ρ = λ / (s * μ)
-            soma = sum((λ / μ) ** n / math.factorial(n) for n in range(s))
-            soma += ((λ / μ) ** s / math.factorial(s)) * (1 / (1 - ρ))
+    def _calc_W_s1(self, k):
+        μ = self.μ
+        ρs = [lam / μ for lam in self.lambdas]
 
-            return 1 / soma
-        else:
-            λ, μ, ρ = self.λ, self.μ, self.ρ
-            soma = sum((λ / μ) ** n / math.factorial(n) for n in range(s))
-            soma += ((λ / μ) ** s / math.factorial(s)) * (1 / (1 - ρ))
-            return 1 / soma
+        sum_before = sum(ρs[i] for i in range(k - 1))
+        sum_upto = sum(ρs[i] for i in range(k))
+
+        denom = (1 - sum_before) * (1 - sum_upto)
+        if denom <= 0:
+            raise ValueError("Sistema instável para s = 1.")
+
+        return (1 / μ) / denom
+
+    def _calc_s2_P0(self, λ_total):
+        μ = self.μ
+        s = 2
+
+        a = λ_total / μ
+        ρ = λ_total / (s * μ)
+
+        soma = 0
+        soma += (a ** 0) / math.factorial(0)
+        soma += (a ** 1) / math.factorial(1)
+
+        soma += (a ** 2) / (2 * (1 - ρ))
+
+        return 1 / soma
+
+    def _calc_W_s2(self, k):
+        """
+        Implementação exata do slide para s = 2.
+        """
+        lambdas = [lam for lam in self.lambdas if lam > 0]
+        λ_total = sum(lambdas)
+
+        μ = self.μ
+        s = 2
+        ρ = λ_total / (s * μ)
+
+        if ρ >= 1:
+            raise ValueError("Sistema instável para s = 2.")
+
+        P0 = self._calc_s2_P0(λ_total)
+
+        λ1 = lambdas[0]
+
+        Lq1 = (P0 * (λ_total / μ) ** 2 * ρ) / (2 * (1 - ρ) ** 2)
+
+        L1 = Lq1 + (λ1 / μ)
+        W1 = L1 / λ1
+
+        if k == 1:
+            return W1
+
+        Ws = {1: W1}
+
+        for i in range(2, k + 1):
+            λi = lambdas[i - 1]
+            λ_sum = sum(lambdas[:i])
+
+            W_mix = 1 / (μ - λ_sum)
+
+            num = sum(lambdas[j - 1] * Ws[j] for j in range(1, i))
+            Ws[i] = (λ_sum * W_mix - num) / λi
+
+        return Ws[k]
+
 
     def calc_W(self, k):
-        """Tempo médio de espera no sistema para classe k"""
+        lambdas = self.lambdas
+        if k < 1 or k > 4 or lambdas[k - 1] <= 0:
+            return 0.0
 
         if self.s == 1:
-            s = self.s
-            μ = self.μ
-            λ = self.λ
-            lambdas = [self.λ1, self.λ2, self.λ3, self.λ4]
-            part0 = 1 / μ
+            return self._calc_W_s1(k)
 
-            sum1 = 0
-            for i in range(0, k):
-                sum1 += lambdas[i - 1]
-            part1 = 1 - (sum1 / (s * μ))
-
-            sum2 = 0
-            for i in range(0, k + 1):
-                sum2 += lambdas[i - 1]
-            part2 = 1 - (sum2 / (s * μ))
-
-            return part0 / (part1 * part2)
-        else:
-            s = self.s
-            μ = self.μ
-            lambdas = [self.λ1, self.λ2, self.λ3, self.λ4]
-            λ_total_ate_k = sum(lambdas[:k])
-            λ_total_ate_k_minus_1 = sum(lambdas[: k - 1])
-            ρ1 = λ_total_ate_k_minus_1 / (s * μ)
-            ρ2 = λ_total_ate_k / (s * μ)
-            Wk = (1 / μ) / ((1 - ρ1) * (1 - ρ2))
-            return Wk
-
+        if self.s == 2:
+            return self._calc_W_s2(k)
 
 
     def calc_Wq(self, k):
-        """Tempo médio de espera na fila para classe k"""
-        μ = self.μ
         W = self.calc_W(k)
-        return W - (1 / μ)
-
+        return W - (1 / self.μ) if W > 0 else 0.0
 
     def calc_L(self, k):
-        """Número médio de clientes no sistema"""
-
-        if self.s == 1:
-            μ = self.μ
-            W = self.calc_W(k)
-            lambdas = [self.λ1, self.λ2, self.λ3, self.λ4]
-
-            sum1 = 0
-            for i in range(0, k):
-                sum1 += lambdas[i]
-            return W * sum1
-        else:
-            if k == 1:
-                lambdas = [self.λ1, self.λ2, self.λ3, self.λ4]
-                λ = lambdas[k - 1]
-                μ = self.μ
-                Lq = self.calc_Lq(k)
-                return Lq + (λ / μ)
-            elif k > 1:
-                λ = self.λ
-                W = self.calc_W(k)
-                return λ * W
-            
+        λk = self.lambdas[k - 1]
+        if λk <= 0:
+            return 0.0
+        return λk * self.calc_W(k)
 
     def calc_Lq(self, k):
-        """Número médio de clientes na fila"""
-
-        if self.s == 1:
-            lambdas = [self.λ1, self.λ2, self.λ3, self.λ4]
-            λ = lambdas[k - 1]
-            μ = self.μ
-            sum1 = 0
-            for i in range(0, k):
-                sum1 += lambdas[i]
-            s = self.s
-            return self.calc_L(k) - (sum1 / self.μ)
-        else:
-            if k == 1:
-                P0 = self.calc_P0(k)
-                λ = self.λ
-                μ = self.μ
-                s = self.s
-                ρ = λ / (s * μ)
-                op1 = P0 * ((λ / μ) ** s) * ρ
-                op2 = math.factorial(s) * ((1 - ρ) ** 2)
-                return op1 / op2 + (λ / μ)
-            elif k > 1:
-                λ = self.λ
-                μ = self.μ
-                L = self.calc_L(k)
-                return L - (λ / μ)
+        λk = self.lambdas[k - 1]
+        if λk <= 0:
+            return 0.0
+        return λk * self.calc_Wq(k)

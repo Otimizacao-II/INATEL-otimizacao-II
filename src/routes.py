@@ -366,29 +366,20 @@ async def mmsn(request: Request):
 @router.post("/with-interruption")
 async def with_interruption_solver(request: Request):
     data = await request.json()
-    lambdaValue = float(data["lambdaValue"])
-    mu = float(data["mu"])
-    s = int(data["s"])
-    k = int(data["k"])
-    if data["lambdaValue1"]:
-        lambda1 = float(data["lambdaValue1"])
-    else :
-        lambda1 = 0.0
-    if data["lambdaValue2"]:
-        lambda2 = float(data["lambdaValue2"])
-    else :
-        lambda2 = 0.0
-    if data["lambdaValue3"]:
-        lambda3 = float(data["lambdaValue3"])
-    else :
-        lambda3 = 0.0
-    if data["lambdaValue4"]:
-        lambda4 = float(data["lambdaValue4"])
-    else :
-        lambda4 = 0.0
 
-    with_interruption = WithInterruption(
-        lambdaValue, mu, s, k, lambda1, lambda2, lambda3, lambda4
+    lambdaValue = float(data.get("lambdaValue", 0))
+    mu = float(data.get("mu", 0))
+    s = int(data.get("s", 1))
+    k = int(data.get("k", 0))
+
+    lambda1 = float(data.get("lambdaValue1", 0) or 0)
+    lambda2 = float(data.get("lambdaValue2", 0) or 0)
+    lambda3 = float(data.get("lambdaValue3", 0) or 0)
+    lambda4 = float(data.get("lambdaValue4", 0) or 0)
+
+    wi = WithInterruption(
+        lambdaValue, mu, s, k,
+        lambda1, lambda2, lambda3, lambda4
     )
 
     lambdas = [lambda1, lambda2, lambda3, lambda4]
@@ -398,33 +389,26 @@ async def with_interruption_solver(request: Request):
         if value > 0:
             k_class = i + 1
 
-            results.append(
-                {
-                    "name": f"Tempo médio no sistema (W{k_class}) da classe {k_class}",
-                    "value": round(with_interruption.calc_W(k_class), 4),
-                }
-            )
+            results.append({
+                "name": f"Tempo médio no sistema (W{k_class}) da classe {k_class}",
+                "value": round(wi.calc_W(k_class), 4),
+            })
 
-            results.append(
-                {
-                    "name": f"Número médio no sistema (L{k_class}) da classe {k_class}",
-                    "value": round(with_interruption.calc_L(k_class), 4),
-                }
-            )
+            results.append({
+                "name": f"Número médio no sistema (L{k_class}) da classe {k_class}",
+                "value": round(wi.calc_L(k_class), 4),
+            })
 
-            results.append(
-                {
-                    "name": f"Tempo médio na fila (Wq{k_class}) da classe {k_class}",
-                    "value": round(with_interruption.calc_Wq(k_class), 4),
-                }
-            )
+            results.append({
+                "name": f"Tempo médio na fila (Wq{k_class}) da classe {k_class}",
+                "value": round(wi.calc_Wq(k_class), 4),
+            })
 
-            results.append(
-                {
-                    "name": f"Número médio na fila (Lq{k_class}) da classe {k_class}",
-                    "value": round(with_interruption.calc_Lq(k_class), 4),
-                }
-            )
+            results.append({
+                "name": f"Número médio na fila (Lq{k_class}) da classe {k_class}",
+                "value": round(wi.calc_Lq(k_class), 4),
+            })
+
     return results
 
 
