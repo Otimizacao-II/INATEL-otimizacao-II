@@ -9,13 +9,24 @@ async function showResults() {
   };
 
   const inputs = {
-    lambdaValue: vFloat("lambda"),
-    mu: vFloat("mu"),
-    k: vInt("k"),
-    clientAmount: vInt("clientAmount"),
-    time: vFloat("time"),
-    s: vInt("s"),
-    N: vInt("population"),
+    // lambdaValue: vFloat("lambda"),
+    // mu: vFloat("mu"),
+    // k: vInt("k"),
+    // clientAmount: vInt("clientAmount"),
+    // time: vFloat("time"),
+    // s: vInt("s"),
+    // N: vInt("population"),
+    lambdaValue: document.getElementById("lambda")?.value ? parseFloat(document.getElementById("lambda").value) : 0,
+    mu: document.getElementById("mu")?.value ? parseFloat(document.getElementById("mu").value) : 0,
+    k: document.getElementById("k")?.value ? parseInt(document.getElementById("k").value) : 0,
+    clientAmount: document.getElementById("clientAmount")?.value ? parseInt(document.getElementById("clientAmount").value) : 0,
+    time: document.getElementById("time")?.value ? parseFloat(document.getElementById("time").value) : 0,
+    s: document.getElementById("s")?.value ? parseInt(document.getElementById("s").value) : 0,
+    N: document.getElementById("population")?.value ? parseInt(document.getElementById("population").value) : 0,
+    lambdaValue1: document.getElementById("lambda1")?.value ? parseFloat(document.getElementById("lambda1").value) : 0,
+    lambdaValue2: document.getElementById("lambda2")?.value ? parseFloat(document.getElementById("lambda2").value) : 0,
+    lambdaValue3: document.getElementById("lambda3")?.value ? parseFloat(document.getElementById("lambda3").value) : 0,
+    lambdaValue4: document.getElementById("lambda4")?.value ? parseFloat(document.getElementById("lambda4").value) : 0,
   };
 
   // inclui cv2 somente se o campo existir (M/G/1)
@@ -25,21 +36,18 @@ async function showResults() {
   }
 
   // inclui lambdas opcionais do no-interruption se existirem
-  const addLambdaOpt = (id, key) => {
-    const el = document.getElementById(id);
-    if (el && el.value !== "") inputs[key] = parseFloat(el.value);
-  };
-  addLambdaOpt("lambda1", "lambdaValue1");
-  addLambdaOpt("lambda2", "lambdaValue2");
-  addLambdaOpt("lambda3", "lambdaValue3");
-  addLambdaOpt("lambda4", "lambdaValue4");
+  // const addLambdaOpt = (id, key) => {
+  //   const el = document.getElementById(id);
+  //   if (el && el.value !== "") inputs[key] = parseFloat(el.value);
+  // };
+  // addLambdaOpt("lambda1", "lambdaValue1");
+  // addLambdaOpt("lambda2", "lambdaValue2");
+  // addLambdaOpt("lambda3", "lambdaValue3");
+  // addLambdaOpt("lambda4", "lambdaValue4");
 
   const activeItem = document.querySelector("#menu .active");
   let selectedMethod = activeItem?.dataset?.item || "";
   if (!selectedMethod) return;
-
-  // fallback legado: se ainda vier "7", envia para /mg1
-  if (selectedMethod === "7") selectedMethod = "mg1";
 
   try {
     const res = await fetch(`/${selectedMethod}`, {

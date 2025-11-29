@@ -150,14 +150,14 @@ async def mm1_solver(request: Request):
             "name": "Tempo médio de espera na fila por cliente (Wq)",
             "value": round(Wq, 4),
         },
-        {
-            "name": f"Probabilidade de ocorrer {n} chegadas em {t}",
-            "value": round(P_A_n_in_t(n, t), 4),
-        },
-        {
-            "name": f"Probabilidade de ocorrer {n} atendimentos em {t}",
-            "value": round(P_D_n_in_t(n, t), 4),
-        },
+        # {
+        #     "name": f"Probabilidade de ocorrer {n} chegadas em {t}",
+        #     "value": round(P_A_n_in_t(n, t), 4),
+        # },
+        # {
+        #     "name": f"Probabilidade de ocorrer {n} atendimentos em {t}",
+        #     "value": round(P_D_n_in_t(n, t), 4),
+        # },
     ]
 
 
