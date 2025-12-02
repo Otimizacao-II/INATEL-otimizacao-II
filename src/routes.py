@@ -40,124 +40,57 @@ async def mm1_solver(request: Request):
             status_code=400, detail="O sistema é instável (λ deve ser menor que μ)."
         )
 
-    # Probabilidade de que sistema esteja ocupado (taxa de ocupação do sistema (p))
-    p = lambdaValue / mu
+    ρ = lambdaValue / mu  # taxa de ocupação
+    P0 = 1 - ρ            # ocioso
 
-    # Probabilidade de que sistema esteja ocioso
-    P0 = 1 - p
-
-    # Probabilidade de haver n clientes no sistema
     def P(n_):
-        p_ = lambdaValue / mu
-        return P0 * (p_ ** n_)
+        return P0 * (ρ ** n_)
 
-    # Probabilidade de que o número de clientes no sistema seja superior a um certo valor r
     def P_N_gt_r(r):
-        return p ** (r + 1)
+        return ρ ** (r + 1)
 
-    # Probabilidade do tempo de espera no sistema (W) > t:
     def P_W_gt_t(t_):
         if t_ < 0:
-            raise HTTPException(
-                status_code=400,
-                detail="O sistema é instável (t deve ser maior ou igual a 0).",
-            )
-        return math.exp((-mu) * (1 - p) * t_)
+            raise HTTPException(status_code=400, detail="t deve ser ≥ 0.")
+        return math.exp((-mu) * (1 - ρ) * t_)
 
-    # Probabilidade do tempo de espera na fila (Wq) > t
     def P_Wq_gt_t(t_):
         if t_ < 0:
-            raise HTTPException(
-                status_code=400,
-                detail="O sistema é instável (t deve ser maior ou igual a 0).",
-            )
-        return p * math.exp((-mu) * (1 - p) * t_)
+            raise HTTPException(status_code=400, detail="t deve ser ≥ 0.")
+        return ρ * math.exp((-mu) * (1 - ρ) * t_)
 
-    # Número médio de clientes no sistema (L)
     L = lambdaValue / (mu - lambdaValue)
-
-    # Número médio de clientes na fila (Lq)
     Lq = (lambdaValue ** 2) / (mu * (mu - lambdaValue))
-
-    # Tempo médio gasto no sistema por cliente (W)
     W = 1 / (mu - lambdaValue)
-
-    # Tempo médio de espera na fila por cliente (Wq)
     Wq = lambdaValue / (mu * (mu - lambdaValue))
 
-    # Probabilidade de ocorrer n chegadas em um intervalo de tempo t
+    # Probabilidade de ocorrer n chegadas/atendimentos em t (Poisson)
     def P_A_n_in_t(n_, t_):
-        if n_ < 0:
-            raise HTTPException(
-                status_code=400,
-                detail="O número de chegadas deve ser maior ou igual a 0.",
-            )
-        if t_ < 0:
-            raise HTTPException(
-                status_code=400,
-                detail="O tempo deve ser maior ou igual a 0.",
-            )
+        if n_ < 0 or t_ < 0:
+            raise HTTPException(status_code=400, detail="n e t devem ser ≥ 0.")
         return math.exp(-lambdaValue * t_) * ((lambdaValue * t_) ** n_) / math.factorial(n_)
 
     def P_D_n_in_t(n_, t_):
-        if n_ < 0:
-            raise HTTPException(
-                status_code=400,
-                detail="O número de atendimentos deve ser maior ou igual a 0.",
-            )
-        if t_ < 0:
-            raise HTTPException(
-                status_code=400,
-                detail="O tempo deve ser maior ou igual a 0.",
-            )
+        if n_ < 0 or t_ < 0:
+            raise HTTPException(status_code=400, detail="n e t devem ser ≥ 0.")
         return math.exp(-mu * t_) * ((mu * t_) ** n_) / math.factorial(n_)
 
     return [
         {"name": "Taxa de chegada (λ)", "value": lambdaValue},
         {"name": "Taxa de serviço (μ)", "value": mu},
-        {
-            "name": "Probabilidade de 0 clientes no sistema (P0)",
-            "value": round(P(0), 4),
-        },
-        {
-            "name": f"Probabilidade de {n} cliente(s) no sistema (P{n})",
-            "value": round(P(n), 4),
-        },
-        {
-            "name": f"Probabilidade de que o número de clientes no sistema seja superior a {n}",
-            "value": round(P_N_gt_r(n), 4),
-        },
-        {
-            "name": "Probabilidade de que sistema esteja ocioso",
-            "value": round(P0, 4),
-        },
-        {
-            "name": "Probabilidade de que sistema esteja ocupado (ρ)",
-            "value": round(p, 4),
-        },
-        {
-            "name": f"Probabilidade do tempo de espera no sistema (W > {t})",
-            "value": round(P_W_gt_t(t), 4),
-        },
-        {
-            "name": f"Probabilidade do tempo de espera na fila (Wq > {t})",
-            "value": round(P_Wq_gt_t(t), 4),
-        },
+        {"name": "Probabilidade de 0 clientes no sistema (P0)", "value": round(P0, 4)},
+        {"name": f"Probabilidade de {n} cliente(s) no sistema (P{n})", "value": round(P(n), 4)},
+        {"name": f"Probabilidade de que o número de clientes no sistema seja superior a {n}", "value": round(P_N_gt_r(n), 4)},
+        {"name": "Probabilidade de que sistema esteja ocupado (ρ)", "value": round(ρ, 4)},
+        {"name": f"Probabilidade do tempo de espera no sistema (W > {t})", "value": round(P_W_gt_t(t), 4)},
+        {"name": f"Probabilidade do tempo de espera na fila (Wq > {t})", "value": round(P_Wq_gt_t(t), 4)},
         {"name": "Número médio de clientes no sistema (L)", "value": round(L, 4)},
         {"name": "Número médio de clientes na fila (Lq)", "value": round(Lq, 4)},
         {"name": "Tempo médio gasto no sistema por cliente (W)", "value": round(W, 4)},
-        {
-            "name": "Tempo médio de espera na fila por cliente (Wq)",
-            "value": round(Wq, 4),
-        },
-        # {
-        #     "name": f"Probabilidade de ocorrer {n} chegadas em {t}",
-        #     "value": round(P_A_n_in_t(n, t), 4),
-        # },
-        # {
-        #     "name": f"Probabilidade de ocorrer {n} atendimentos em {t}",
-        #     "value": round(P_D_n_in_t(n, t), 4),
-        # },
+        {"name": "Tempo médio de espera na fila por cliente (Wq)", "value": round(Wq, 4)},
+        # Se quiser reexibir as Poisson abaixo, descomente:
+        # {"name": f"Probabilidade de ocorrer {n} chegadas em {t}", "value": round(P_A_n_in_t(n, t), 4)},
+        # {"name": f"Probabilidade de ocorrer {n} atendimentos em {t}", "value": round(P_D_n_in_t(n, t), 4)},
     ]
 
 
@@ -169,50 +102,26 @@ async def mms_solver(request: Request):
     n = int(data["clientAmount"])
     t = float(data["time"])
     s = int(data["s"])
-    k = int(data["k"])
+    k = int(data["k"])  # mantido por compat, não usado aqui
 
     mms = MMS(lambdaValue, mu, s)
 
     return [
         {"name": "Taxa de ocupação (ρ)", "value": round(mms.ρ, 4)},
-        {
-            "name": "Probabilidade de 0 clientes no sistema (P0)",
-            "value": round(mms.P0, 4),
-        },
-        {
-            "name": f"Probabilidade de haver {n} clientes no sistema (P{n})",
-            "value": round(mms.P(n), 4),
-        },
-        {
-            "name": f"Probabilidade do tempo de espera no sistema (W > {t})",
-            "value": round(mms.P_W_gt_t(t), 4),
-        },
-        {
-            "name": f"Probabilidade do tempo de espera na fila (Wq > {t})",
-            "value": round(mms.P_Wq_gt_t(t), 4),
-        },
+        {"name": "Probabilidade de 0 clientes no sistema (P0)", "value": round(mms.P0, 4)},
+        {"name": f"Probabilidade de haver {n} clientes no sistema (P{n})", "value": round(mms.P(n), 4)},
+        {"name": f"Probabilidade do tempo de espera no sistema (W > {t})", "value": round(mms.P_W_gt_t(t), 4)},
+        {"name": f"Probabilidade do tempo de espera na fila (Wq > {t})", "value": round(mms.P_Wq_gt_t(t), 4)},
         {"name": "Número médio de clientes na fila (Lq)", "value": round(mms.Lq(), 4)},
-        {
-            "name": "Tempo médio de espera na fila por cliente (Wq)",
-            "value": round(mms.Wq(), 4),
-        },
+        {"name": "Tempo médio de espera na fila por cliente (Wq)", "value": round(mms.Wq(), 4)},
         {"name": "Número médio de clientes no sistema (L)", "value": round(mms.L(), 4)},
-        {
-            "name": "Tempo médio gasto no sistema por cliente (W)",
-            "value": round(mms.W(), 4),
-        },
-        {
-            "name": f"Probabilidade de haver mais que {n} clientes no sistema P(N > {n})",
-            "value": round(mms.P_N_gt_n(n), 4),
-        },
+        {"name": "Tempo médio gasto no sistema por cliente (W)", "value": round(mms.W(), 4)},
+        {"name": f"Probabilidade de haver mais que {n} clientes no sistema P(N > {n})", "value": round(mms.P_N_gt_n(n), 4)},
     ]
 
 
 @router.post("/mm1k")
 async def mm1k_solver(request: Request):
-    def P(n_):
-        return ((1 - p) / (1 - p ** (k + 1))) * (p ** n_)
-
     data = await request.json()
     lambda_value = float(data["lambdaValue"])
     mu = float(data["mu"])
@@ -225,32 +134,29 @@ async def mm1k_solver(request: Request):
         raise HTTPException(status_code=400, detail="K deve ser maior que zero.")
 
     p = lambda_value / mu
+    if abs(1 - p) < 1e-12:
+        raise HTTPException(status_code=400, detail="ρ muito próximo de 1 torna o MM1K numericamente instável.")
+
+    def P(n_):
+        return ((1 - p) / (1 - p ** (k + 1))) * (p ** n_)
+
     lambda_bar = lambda_value * (1 - P(k))
     L = (p / (1 - p)) - ((k + 1) * (p ** (k + 1))) / (1 - p ** (k + 1))
     Lq = L - (1 - P(0))
-    W = L / lambda_bar
-    Wq = Lq / lambda_bar
+    W = L / lambda_bar if lambda_bar > 0 else 0.0
+    Wq = Lq / lambda_bar if lambda_bar > 0 else 0.0
 
     return [
         {"name": "Taxa de chegada (λ)", "value": lambda_value},
         {"name": "Taxa de serviço (μ)", "value": mu},
         {"name": "Capacidade do sistema (K)", "value": k},
         {"name": "Taxa de ocupação (ρ)", "value": round(p, 4)},
-        {
-            "name": "Probabilidade de 0 clientes no sistema (P0)",
-            "value": round(P(0), 4),
-        },
-        {
-            "name": f"Probabilidade de {client_amount} cliente(s) no sistema (P{client_amount})",
-            "value": round(P(client_amount), 4),
-        },
+        {"name": "Probabilidade de 0 clientes no sistema (P0)", "value": round(P(0), 4)},
+        {"name": f"Probabilidade de {client_amount} cliente(s) no sistema (P{client_amount})", "value": round(P(client_amount), 4)},
         {"name": "Média de clientes no sistema (L)", "value": round(L, 4)},
         {"name": "Média de clientes na fila (Lq)", "value": round(Lq, 4)},
         {"name": "Tempo médio gasto no sistema por cliente (W)", "value": round(W, 4)},
-        {
-            "name": "Tempo médio de espera na fila por cliente (Wq)",
-            "value": round(Wq, 4),
-        },
+        {"name": "Tempo médio de espera na fila por cliente (Wq)", "value": round(Wq, 4)},
     ]
 
 
@@ -263,25 +169,16 @@ async def mmsk(request: Request):
     t = float(data["time"])
     s = int(data["s"])
     k = int(data["k"])
-    N = int(data["N"])
+    N = int(data["N"])  # mantido por compat
 
     mmsk = MMSK(lambdaValue, mu, s, k)
 
     return [
-        {
-            "name": "Probabilidade de haver 0 cliente no sistema",
-            "value": round(mmsk.P0, 4),
-        },
-        {
-            "name": f"Probabilidade de haver {n} cliente(s) no sistema",
-            "value": round(mmsk.calc_P(n), 4),
-        },
+        {"name": "Probabilidade de haver 0 cliente no sistema", "value": round(mmsk.P0, 4)},
+        {"name": f"Probabilidade de haver {n} cliente(s) no sistema", "value": round(mmsk.calc_P(n), 4)},
         {"name": "Número médio de clientes na fila", "value": round(mmsk.calc_Lq(), 4)},
         {"name": "Tempo médio de espera na fila", "value": round(mmsk.calc_Wq(), 4)},
-        {
-            "name": "Número médio de clientes no sistema",
-            "value": round(mmsk.calc_L(), 4),
-        },
+        {"name": "Número médio de clientes no sistema", "value": round(mmsk.calc_L(), 4)},
         {"name": "Tempo médio gasto no sistema", "value": round(mmsk.calc_W(), 4)},
     ]
 
@@ -307,7 +204,7 @@ async def mm1n_solver(request: Request):
     P = [P0 * p for p in products]
 
     L = sum(n * P[n] for n in range(N + 1))
-    Lq = L - (1 - P[0])
+    Lq = L - (1 - P[0])  # remove o em serviço
     lambda_eff = lambda_value * (N - L)
     W = L / lambda_eff if lambda_eff > 0 else 0.0
     Wq = Lq / lambda_eff if lambda_eff > 0 else 0.0
@@ -339,26 +236,11 @@ async def mmsn(request: Request):
     mmsn = MMSN(lambdaValue, mu, s, N)
 
     return [
-        {
-            "name": "Probabilidade de haver 0 cliente no sistema P(0)",
-            "value": round(mmsn.P0, 4),
-        },
-        {
-            "name": f"Probabilidade de haver {n} cliente(s) no sistema P({n})",
-            "value": round(mmsn.calc_P(n), 4),
-        },
-        {
-            "name": "Número médio de clientes na fila (Lq)",
-            "value": round(mmsn.calc_Lq(), 4),
-        },
-        {
-            "name": "Tempo médio de espera na fila (Wq)",
-            "value": round(mmsn.calc_Wq(), 4),
-        },
-        {
-            "name": "Número médio de clientes no sistema (L)",
-            "value": round(mmsn.calc_L(), 4),
-        },
+        {"name": "Probabilidade de haver 0 cliente no sistema P(0)", "value": round(mmsn.P0, 4)},
+        {"name": f"Probabilidade de haver {n} cliente(s) no sistema P({n})", "value": round(mmsn.calc_P(n), 4)},
+        {"name": "Número médio de clientes na fila (Lq)", "value": round(mmsn.calc_Lq(), 4)},
+        {"name": "Tempo médio de espera na fila (Wq)", "value": round(mmsn.calc_Wq(), 4)},
+        {"name": "Número médio de clientes no sistema (L)", "value": round(mmsn.calc_L(), 4)},
         {"name": "Tempo médio gasto no sistema (W)", "value": round(mmsn.calc_W(), 4)},
     ]
 
@@ -377,10 +259,7 @@ async def with_interruption_solver(request: Request):
     lambda3 = float(data.get("lambdaValue3", 0) or 0)
     lambda4 = float(data.get("lambdaValue4", 0) or 0)
 
-    wi = WithInterruption(
-        lambdaValue, mu, s, k,
-        lambda1, lambda2, lambda3, lambda4
-    )
+    wi = WithInterruption(lambdaValue, mu, s, k, lambda1, lambda2, lambda3, lambda4)
 
     lambdas = [lambda1, lambda2, lambda3, lambda4]
     results = []
@@ -389,25 +268,17 @@ async def with_interruption_solver(request: Request):
         if value > 0:
             k_class = i + 1
 
-            results.append({
-                "name": f"Tempo médio no sistema (W{k_class}) da classe {k_class}",
-                "value": round(wi.calc_W(k_class), 4),
-            })
+            Wk  = wi.calc_W(k_class)
+            Wqk = wi.calc_Wq(k_class)
 
-            results.append({
-                "name": f"Número médio no sistema (L{k_class}) da classe {k_class}",
-                "value": round(wi.calc_L(k_class), 4),
-            })
+            # *** CUMULATIVOS: batem com o gabarito/slide ***
+            Lk  = wi.L_cum(k_class)    # (λ1+...+λk)*Wk
+            Lqk = wi.Lq_cum(k_class)   # Lk - (λ1+...+λk)/μ
 
-            results.append({
-                "name": f"Tempo médio na fila (Wq{k_class}) da classe {k_class}",
-                "value": round(wi.calc_Wq(k_class), 4),
-            })
-
-            results.append({
-                "name": f"Número médio na fila (Lq{k_class}) da classe {k_class}",
-                "value": round(wi.calc_Lq(k_class), 4),
-            })
+            results.append({"name": f"Tempo médio no sistema (W{k_class}) da classe {k_class}", "value": round(Wk, 4)})
+            results.append({"name": f"Número médio no sistema (L{k_class}) da classe {k_class}", "value": round(Lk, 4)})
+            results.append({"name": f"Tempo médio na fila (Wq{k_class}) da classe {k_class}", "value": round(Wqk, 4)})
+            results.append({"name": f"Número médio na fila (Lq{k_class}) da classe {k_class}", "value": round(Lqk, 4)})
 
     return results
 
@@ -424,9 +295,7 @@ async def no_interruption_solver(request: Request):
     lambda3 = float(data["lambdaValue3"])
     lambda4 = float(data["lambdaValue4"])
 
-    no_interruption = NoInterruption(
-        lambdaValue, mu, s, k, lambda1, lambda2, lambda3, lambda4
-    )
+    no_interruption = NoInterruption(lambdaValue, mu, s, k, lambda1, lambda2, lambda3, lambda4)
 
     lambdas = [lambda1, lambda2, lambda3, lambda4]
     results = []
@@ -434,34 +303,10 @@ async def no_interruption_solver(request: Request):
     for i, value in enumerate(lambdas):
         if value > 0:
             k_class = i + 1
-
-            results.append(
-                {
-                    "name": f"Tempo médio no sistema (W{k_class}) da classe {k_class}",
-                    "value": round(no_interruption.calc_W(k_class), 4),
-                }
-            )
-
-            results.append(
-                {
-                    "name": f"Número médio no sistema (L{k_class}) da classe {k_class}",
-                    "value": round(no_interruption.calc_L(k_class), 4),
-                }
-            )
-
-            results.append(
-                {
-                    "name": f"Tempo médio na fila (Wq{k_class}) da classe {k_class}",
-                    "value": round(no_interruption.calc_Wq(k_class), 4),
-                }
-            )
-
-            results.append(
-                {
-                    "name": f"Número médio na fila (Lq{k_class}) da classe {k_class}",
-                    "value": round(no_interruption.calc_Lq(k_class), 4),
-                }
-            )
+            results.append({"name": f"Tempo médio no sistema (W{k_class}) da classe {k_class}", "value": round(no_interruption.calc_W(k_class), 4)})
+            results.append({"name": f"Número médio no sistema (L{k_class}) da classe {k_class}", "value": round(no_interruption.calc_L(k_class), 4)})
+            results.append({"name": f"Tempo médio na fila (Wq{k_class}) da classe {k_class}", "value": round(no_interruption.calc_Wq(k_class), 4)})
+            results.append({"name": f"Número médio na fila (Lq{k_class}) da classe {k_class}", "value": round(no_interruption.calc_Lq(k_class), 4)})
 
     return results
 
@@ -481,25 +326,20 @@ async def mg1_solver(request: Request):
 
 
 def _mg1_from_payload(data: dict):
-    # extrai lambda e mu
     try:
         lmbda = float(str(data.get("lambdaValue", "")).strip())
         mu = float(str(data.get("mu", "")).strip())
     except Exception:
         raise HTTPException(status_code=400, detail="Parâmetros λ (lambdaValue) e μ (mu) inválidos.")
 
-    # cv2 é opcional (default 1.0). Se vier vazio, usa 1.0.
     cv2_raw = data.get("cv2", None)
     cv2 = 1.0 if cv2_raw is None or str(cv2_raw).strip() == "" else float(str(cv2_raw).strip())
 
-    # chama a lógica isolada
     try:
         res = mg1_core(lmbda, mu, cv2)
     except ValueError as e:
-        # converte erros de validação em HTTP 400
         raise HTTPException(status_code=400, detail=str(e))
 
-    # formata no mesmo padrão do front (lista de cards)
     return [
         {"name": "Taxa de chegada (λ)", "value": lmbda},
         {"name": "Taxa de serviço (μ)", "value": mu},
