@@ -249,38 +249,59 @@ async def mmsn(request: Request):
 async def with_interruption_solver(request: Request):
     data = await request.json()
 
-    lambdaValue = float(data.get("lambdaValue", 0))
+    # parâmetros básicos
+    lambdaValue = float(data.get("lambdaValue", 0))  # (não usado no cálculo, mantido p/ compat)
     mu = float(data.get("mu", 0))
     s = int(data.get("s", 1))
     k = int(data.get("k", 0))
 
+    # lambdas por classe (0 quando ausente)
     lambda1 = float(data.get("lambdaValue1", 0) or 0)
     lambda2 = float(data.get("lambdaValue2", 0) or 0)
     lambda3 = float(data.get("lambdaValue3", 0) or 0)
     lambda4 = float(data.get("lambdaValue4", 0) or 0)
+    lambdas = [lambda1, lambda2, lambda3, lambda4]
 
     wi = WithInterruption(lambdaValue, mu, s, k, lambda1, lambda2, lambda3, lambda4)
 
-    lambdas = [lambda1, lambda2, lambda3, lambda4]
     results = []
+    for i, lam_i in enumerate(lambdas):
+        if lam_i <= 0:
+            continue
+        k_class = i + 1
 
-    for i, value in enumerate(lambdas):
-        if value > 0:
-            k_class = i + 1
+        # tempos por classe (W_k e Wq_k)
+        Wk = wi.calc_W(k_class)
+        Wqk = wi.calc_Wq(k_class)
 
-            Wk  = wi.calc_W(k_class)
-            Wqk = wi.calc_Wq(k_class)
+        # *** AJUSTE CRÍTICO ***  -> usar λ cumulativo até k (λ_≤k), como no gabarito:
+        lam_sum = sum(x for x in lambdas[:k_class] if x > 0)
 
-            # *** CUMULATIVOS: batem com o gabarito/slide ***
-            Lk  = wi.L_cum(k_class)    # (λ1+...+λk)*Wk
-            Lqk = wi.Lq_cum(k_class)   # Lk - (λ1+...+λk)/μ
+        # L_k (gabarito): L_k = λ_≤k * W_k
+        Lk_cum = lam_sum * Wk
 
-            results.append({"name": f"Tempo médio no sistema (W{k_class}) da classe {k_class}", "value": round(Wk, 4)})
-            results.append({"name": f"Número médio no sistema (L{k_class}) da classe {k_class}", "value": round(Lk, 4)})
-            results.append({"name": f"Tempo médio na fila (Wq{k_class}) da classe {k_class}", "value": round(Wqk, 4)})
-            results.append({"name": f"Número médio na fila (Lq{k_class}) da classe {k_class}", "value": round(Lqk, 4)})
+        # Lq_k (gabarito): Lq_k = λ_≤k * Wq_k
+        Lqk_cum = lam_sum * Wqk
+
+        results.append({
+            "name": f"Tempo médio no sistema (W{k_class}) da classe {k_class}",
+            "value": round(Wk, 5),
+        })
+        results.append({
+            "name": f"Número médio no sistema (L{k_class})",
+            "value": round(Lk_cum, 5),
+        })
+        results.append({
+            "name": f"Tempo médio na fila (Wq{k_class}) da classe {k_class}",
+            "value": round(Wqk, 5),
+        })
+        results.append({
+            "name": f"Número médio na fila (Lq{k_class})",
+            "value": round(Lqk_cum, 5),
+        })
 
     return results
+
 
 
 @router.post("/no-interruption")
